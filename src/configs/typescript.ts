@@ -10,8 +10,6 @@ import {
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
-import type { Linter } from 'eslint';
-
 import type {
     OptionsComponentExts,
     OptionsFiles,
@@ -59,7 +57,7 @@ export const typescript = async (
         parserOptions,
         projectRoot,
         stylistic,
-        unsafe,
+        unsafe = 'warn',
     } = options;
 
     const [tsEslintPlugin, tsEslintParser] = await loadPackages(
@@ -167,7 +165,7 @@ export const typescript = async (
                     jsxPragma: undefined,
                     sourceType: 'module',
                     warnOnUnsupportedTypeScriptVersion: true,
-                    ...(parserOptions as Linter.ParserOptions),
+                    ...parserOptions,
                 },
             },
             plugins: {
@@ -487,7 +485,7 @@ export const typescript = async (
                         sourceType: 'module',
                         tsconfigRootDir: projectRoot,
                         warnOnUnsupportedTypeScriptVersion: true,
-                        ...(parserOptions as Linter.ParserOptions),
+                        ...parserOptions,
                     },
                 },
                 rules: {
