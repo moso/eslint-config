@@ -134,11 +134,7 @@ describe('isInEditorEnv', () => {
         expect(isInEditorEnv()).toBe(false);
     });
 
-    it.each(['VSCODE_PID',
-'VSCODE_CWD',
-'JETBRAINS_IDE',
-'VIM',
-'NVIM'] as const)(
+    it.each(['VSCODE_PID', 'VSCODE_CWD', 'JETBRAINS_IDE', 'VIM', 'NVIM'] as const)(
         'returns true when only %s is set',
         (name) => {
             stubAll({ [name]: '1' });
