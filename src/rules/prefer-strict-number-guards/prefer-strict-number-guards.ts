@@ -5,7 +5,7 @@ import { createRule, isIdentifierName } from '../utils';
 import type { TSESTree } from '@typescript-eslint/utils';
 import type { SourceCode } from '@typescript-eslint/utils/ts-eslint';
 
-import type { createRuleType } from '../utils';
+import type { createRuleType, FunctionNode } from '../utils';
 
 export type Guard =
     | 'check-parse-result'
@@ -18,11 +18,6 @@ export type Guard =
 export type Options = {
     guards: ReadonlyArray<Guard>;
 };
-
-type FunctionNode =
-    | TSESTree.ArrowFunctionExpression
-    | TSESTree.FunctionDeclaration
-    | TSESTree.FunctionExpression;
 
 const allGuards: ReadonlyArray<Guard> = [
     'check-parse-result',
