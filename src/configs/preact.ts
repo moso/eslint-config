@@ -71,7 +71,7 @@ export const preact = async (
                 '@eslint-react': memoize(reactPlugin, '@eslint-react'),
                 'react-hooks': memoize(reactHooksPlugin, 'eslint-plugin-react-hooks'),
                 'react-refresh': memoize(reactRefreshPlugin, 'eslint-plugin-react-refresh'),
-                ...jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') },
+                ...(jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') }),
             },
         },
         {
@@ -104,6 +104,8 @@ export const preact = async (
                             '@stylistic/jsx-first-prop-new-line': ['error', 'multiline-multiprop'],
                             '@stylistic/jsx-pascal-case': ['error', { allowAllCaps: true, ignore: [] }],
                             '@stylistic/jsx-self-closing-comp': 'error',
+                            '@stylistic/jsx-shorthand-boolean': 'error',
+                            '@stylistic/jsx-shorthand-fragment': 'error',
                             '@stylistic/jsx-tag-spacing': [
                                 'error',
                                 {
@@ -125,7 +127,7 @@ export const preact = async (
                                     return: 'parens-new-line',
                                 },
                             ],
-                            '@stylistic/no-multi-spaces': 'error',
+                            '@stylistic/no-multi-spaces': ['error', { exceptions: { ImportAttribute: true, Property: true } }],
                         }),
                     }
                 ),
