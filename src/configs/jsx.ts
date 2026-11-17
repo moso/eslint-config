@@ -37,7 +37,7 @@ export const jsx = async (
         {
             name: 'moso/jsx/setup',
             plugins: {
-                ...jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') },
+                ...(jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') }),
             },
         },
         {

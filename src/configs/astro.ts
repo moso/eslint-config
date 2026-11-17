@@ -55,7 +55,7 @@ export const astro = async (
             name: 'moso/astro/setup',
             plugins: {
                 'astro': memoize(astroPlugin, 'eslint-plugin-astro'),
-                ...jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') },
+                ...(jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') }),
             },
         },
         {
