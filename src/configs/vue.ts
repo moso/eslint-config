@@ -91,7 +91,7 @@ export const vue = async (
             },
             plugins: {
                 'vue': memoize(vuePlugin, 'eslint-plugin-vue'),
-                ...vueA11yPlugin && { 'vuejs-accessibility': memoize(vueA11yPlugin, 'eslint-plugin-vuejs-accessibility') },
+                ...(vueA11yPlugin && { 'vuejs-accessibility': memoize(vueA11yPlugin, 'eslint-plugin-vuejs-accessibility') }),
             },
         },
         {
@@ -184,7 +184,7 @@ export const vue = async (
                 'vue/space-unary-ops': ['error', { nonwords: false, words: true }],
 
                 ...(stylisticEnabled && {
-                    'vue/array-bracket-spacing': ['error', 'never'],
+                    // 'vue/array-bracket-spacing': ['error', 'never'], // Disabled until eslint-plugin-vue supports @stylistic v6
                     'vue/arrow-spacing': ['error', { after: true, before: true }],
                     'vue/block-spacing': ['error', 'always'],
                     'vue/block-tag-newline': [
@@ -228,8 +228,8 @@ export const vue = async (
                         },
                     ],
                     // 'vue/object-curly-newline': 'off',
-                    'vue/object-curly-spacing': ['error', 'always'],
-                    'vue/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
+                    // 'vue/object-curly-spacing': ['error', 'always'], // Disabled until eslint-plugin-vue supports @stylistic v6
+                    // 'vue/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }], // Disabled until eslint-plugin-vue supports @stylistic v6
                     'vue/one-component-per-file': 'off',
                     'vue/operator-linebreak': ['error', 'before'],
                     'vue/padding-line-between-blocks': ['error', 'always'],
