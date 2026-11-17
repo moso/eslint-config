@@ -10,7 +10,7 @@ import type { ESLint, Linter } from 'eslint';
 /**
  * Mirrors at type level what `interopDefault` does at runtime.
  */
-type Interop<T> = T extends { default: infer U } ? U : T;
+export type Interop<T> = T extends { default: infer U } ? U : T;
 
 type Loaded<Id> = Id extends keyof PackageTypes ? Interop<PackageTypes[Id]> : ESLint.Plugin;
 
