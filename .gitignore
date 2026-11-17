@@ -53,6 +53,8 @@ auth.json
 .vscode/settings.json
 .vscode/mcp.json
 tasks/
+test-results/
+tmp/
 /.mcp.json
 /CLAUDE.md
 /PROJECT.md
