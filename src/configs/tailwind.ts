@@ -5,7 +5,7 @@ import type { RequiredOptionsStylistic, RequiredOptionsTailwind, TypedFlatConfig
 
 export const tailwind = async (
     options: Readonly<
-        Required<RequiredOptionsStylistic & RequiredOptionsTailwind>
+        RequiredOptionsStylistic & RequiredOptionsTailwind
     >,
 ): Promise<TypedFlatConfigItem[]> => {
     const {

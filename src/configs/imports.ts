@@ -17,7 +17,7 @@ export const imports = async (
         OptionsHasTypeScript &
         OptionsOverrides &
         OptionsTypeScriptParserOptions &
-        Required<RequiredOptionsStylistic>
+        RequiredOptionsStylistic
     >,
 ): Promise<TypedFlatConfigItem[]> => {
     const {
