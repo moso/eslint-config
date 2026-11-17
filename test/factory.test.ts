@@ -3,14 +3,15 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import { it, vi } from 'vitest';
 
-import { astro, baseline } from '../src/configs';
+import { astro, baseline, ignores } from '../src/configs';
 import { StylisticConfigDefaults } from '../src/configs/stylistic';
 import { moso } from '../src/factory';
+import { GLOB_EXCLUDE } from '../src/globs';
 import { full, off } from '../src/presets';
 
 import type { Linter } from 'eslint';
 
-import type { OptionsConfig, OptionsIgnores, TypedFlatConfigItem } from '../src/types';
+import type { OptionsConfig, TypedFlatConfigItem } from '../src/types';
 
 type ConfigPreset = {
     configs: OptionsConfig;
@@ -111,7 +112,7 @@ const configPresets: ReadonlyArray<ConfigPreset> = [
         configs: {
             baseline: 'newly',
             ignores: {
-                gitignore: { files: ['.gitignore'], strict: false } as OptionsIgnores['gitignore'],
+                gitignore: { files: ['.gitignore'], strict: false },
                 userIgnores: (builtInGlobs) => [...builtInGlobs, 'fn-ignored/**'],
             },
             isInEditor: false,
@@ -577,4 +578,19 @@ it('astro enables the JSX accessibility plugin when `a11y` is set', async ({ exp
     }
 
     expect(strict[1].rules?.['jsx-a11y/alt-text']).toBe('off');
+});
+
+it('ignores hands `userIgnores` a copy, so a mutating callback cannot change `GLOB_EXCLUDE`', async ({ expect }) => {
+    const before = [...GLOB_EXCLUDE];
+
+    const [globals] = await ignores({
+        gitignore: false,
+        userIgnores: (mut_builtInGlobs) => {
+            mut_builtInGlobs.push('mutated/**');
+            return mut_builtInGlobs;
+        },
+    });
+
+    expect(globals.ignores).toContain('mutated/**');
+    expect(GLOB_EXCLUDE).toEqual(before);
 });
