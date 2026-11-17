@@ -43,8 +43,8 @@ export const GLOB_TESTS: string[] = [
     `**/?(.)*.benchmark.${GLOB_SRC_EXT}`,
 ];
 
-export const GLOB_NODE_MODULES = '**/node_modules' as const;
-export const GLOB_DIST = '**/dist' as const;
+export const GLOB_NODE_MODULES = '**/node_modules';
+export const GLOB_DIST = '**/dist';
 export const GLOB_LOCKFILE: string[] = [
     '**/package-lock.json',
     '**/bun.lock?(b)',
