@@ -16,17 +16,17 @@ import type {
  */
 export type ExportedRuleModule<TOptions extends ReadonlyArray<unknown> = ReadonlyArray<unknown>, TMessageIDs extends string = string> = {
     create: (context: Readonly<RuleContext<TMessageIDs, TOptions>>) => RuleListener;
-    readonly meta: Metadata<TMessageIDs, unknown, TOptions>;
+    readonly meta: RuleMetaData<TMessageIDs, RuleMeta, TOptions>;
     readonly name: string;
 };
 
-type Metadata<
-    TMessageIds extends string,
-    PluginDocs = unknown,
-    TOptions extends ReadonlyArray<unknown> = ReadonlyArray<unknown>,
-> = RuleMetaData<TMessageIds, PluginDocs & { recommended?: RuleRecommendation }, TOptions> & {
-    hidden?: boolean;
-};
+/**
+ * Every function node `isFunctionLike` accepts.
+ */
+export type FunctionNode =
+    | TSESTree.ArrowFunctionExpression
+    | TSESTree.FunctionDeclaration
+    | TSESTree.FunctionExpression;
 
 type RuleMeta = {
     recommended?: RuleRecommendation;
@@ -175,7 +175,7 @@ const functionLikeTypes: ReadonlySet<AST_NODE_TYPES> = new Set([
  */
 export const isFunctionLike = (
     node?: TSESTree.Node | null,
-): node is TSESTree.ArrowFunctionExpression | TSESTree.FunctionDeclaration | TSESTree.FunctionExpression => node !== null && node !== undefined && functionLikeTypes.has(node.type);
+): node is FunctionNode => node !== null && node !== undefined && functionLikeTypes.has(node.type);
 
 /**
  * Whether `node` is an identifier matching `name` given as an exact string,
