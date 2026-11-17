@@ -67,14 +67,10 @@ import type { Linter } from 'eslint';
 import type {
     Awaitable,
     ConfigNames,
-    OptionsBaseline,
     OptionsConfig,
-    OptionsIgnores,
     OptionsProjectRoot,
     OptionsTailwind,
-    OptionsTypeScript,
     OptionsTypeScriptParserOptions,
-    OptionsTypeScriptWithTypes,
     ProjectMode,
     RequiredOptionsTailwind,
     TypedFlatConfigItem,
@@ -112,9 +108,9 @@ const VuePackages = [
 /**
  * Construct an array of ESLint flat config items.
  *
- * @param {OptionsConfig & TypedFlatConfigItem} [options={}] - Options for generating the ESLint configurations.
- * @param {Awaitable<TypedFlatConfigItem | TypedFlatConfigItem[]>[]} userConfigs - User configurations to be merged with the generated configurations
- * @returns {Promise<TypedFlatConfigItem[]>} - The merged ESLint configurations
+ * @param options - Options for generating the ESLint configurations.
+ * @param userConfigs - User configurations to be merged with the generated configurations.
+ * @returns The merged ESLint configurations.
  */
 export async function moso(
     options: Omit<TypedFlatConfigItem, 'files' | 'ignores'> & OptionsConfig = {},
@@ -176,7 +172,7 @@ export async function moso(
         typeof options.baseline === 'object'
             ? options.baseline
             : (typeof options.baseline === 'string' || typeof options.baseline === 'number')
-                ? { baseline: options.baseline as OptionsBaseline['baseline'] }
+                ? { baseline: options.baseline }
                 : {}
     );
 
@@ -206,13 +202,7 @@ export async function moso(
         Boolean(svelteOptions) ||
         Boolean(vueOptions);
 
-    const ignoreOptions: OptionsIgnores = typeof options.ignores === 'object'
-        ? options.ignores
-        : {};
-
-    const modeOptions: ProjectMode = typeof options.mode === 'string'
-        ? options.mode
-        : 'none';
+    const modeOptions: ProjectMode = options.mode ?? 'none';
 
     const perfectionistOptions = typeof options.perfectionist === 'boolean'
         ? options.perfectionist
@@ -240,8 +230,7 @@ export async function moso(
         unsafe: typescriptUnsafe = 'warn',
         useDefaultDefaultProject,
         ...typescriptSubOptions
-    } = resolveSubOptions(options, 'typescript') as
-        OptionsTypeScript & OptionsTypeScriptParserOptions & OptionsTypeScriptWithTypes;
+    } = resolveSubOptions(options, 'typescript');
 
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- compat shim for the deprecated top-level option
     const deprecatedProjectRoot = options.projectRoot;
@@ -302,10 +291,7 @@ export async function moso(
 
     if (options.ignores !== false) {
         mut_configs.push(
-            ignores({
-                ...ignoreOptions,
-                ...resolveSubOptions(options, 'ignores'),
-            }),
+            ignores(resolveSubOptions(options, 'ignores')),
         );
     }
 
