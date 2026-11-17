@@ -14,7 +14,7 @@ export const ignores = async (options: Readonly<OptionsIgnores>): Promise<TypedF
     const mut_ignores: string[] = userIgnores === false || userIgnores === undefined
         ? [...GLOB_EXCLUDE]
         : typeof userIgnores === 'function'
-            ? userIgnores(GLOB_EXCLUDE)
+            ? userIgnores([...GLOB_EXCLUDE])
             : typeof userIgnores === 'string'
                 ? [...GLOB_EXCLUDE, userIgnores]
                 : [...GLOB_EXCLUDE, ...userIgnores];
