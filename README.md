@@ -612,12 +612,22 @@ export default moso()
 <details>
 <summary>Fine-grained config imports</summary>
 
-You can import and compose individual configs directly. Only use this if you need granular control:
+You can import and compose individual configs directly. Only use this if you need granular control.
+Composing by hand skips the factory, so each config takes the options the factory would otherwise resolve for it:
 
 ```ts
 import {
     combine,
     comments,
+    GLOB_DTS,
+    GLOB_JSON,
+    GLOB_JSON5,
+    GLOB_JSONC,
+    GLOB_SRC,
+    GLOB_TS,
+    GLOB_TSX,
+    GLOB_VUE,
+    GLOB_YAML,
     ignores,
     imports,
     javascript,
@@ -627,25 +637,39 @@ import {
     sortPackageJson,
     sortTsconfig,
     stylistic,
+    StylisticConfigDefaults,
     typescript,
     unicorn,
     vue,
     yaml,
 } from '@moso/eslint-config';
 
+const functionalOptions = { functionalEnforcement: 'lite' as const, ignoreNamePattern: ['^[mM]ut_'] };
+const parserOptions = { filesTypeAware: [GLOB_DTS, GLOB_TS, GLOB_TSX], ignoresTypeAware: [], parserOptions: {} };
+
 export default combine(
-    comments(),
-    ignores(),
-    imports(),
-    javascript(/* options */),
-    jsdoc(),
-    jsonc(),
-    node(),
-    stylistic(/* options */),
-    typescript(/* options */),
-    unicorn(),
-    vue(/* options */),
-    yaml(),
+    comments({}),
+    ignores({}),
+    imports({ files: [GLOB_DTS, GLOB_TS, GLOB_TSX], stylistic: StylisticConfigDefaults, typescript: true }),
+    javascript(functionalOptions),
+    jsdoc({ files: [GLOB_SRC], stylistic: StylisticConfigDefaults, typescript: true }),
+    jsonc({ files: [GLOB_JSON, GLOB_JSON5, GLOB_JSONC], stylistic: StylisticConfigDefaults }),
+    sortPackageJson(),
+    sortTsconfig(),
+    node({}),
+    stylistic({ ...StylisticConfigDefaults, typescript: true }),
+    typescript({
+        ...functionalOptions,
+        ...parserOptions,
+        componentExts: ['vue'],
+        files: [GLOB_SRC, GLOB_VUE],
+        mode: 'none',
+        stylistic: StylisticConfigDefaults,
+        unsafe: 'warn',
+    }),
+    unicorn({ files: [GLOB_SRC] }),
+    vue({ ...parserOptions, files: [GLOB_VUE], stylistic: StylisticConfigDefaults, typescript: true }),
+    yaml({ files: [GLOB_YAML], stylistic: StylisticConfigDefaults }),
 );
 ```
 
