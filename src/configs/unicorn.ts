@@ -70,6 +70,8 @@ export const unicorn = async (
                 ...(assert.ok(!Array.isArray(unicornPlugin.configs.unopinionated)),
                 unicornPlugin.configs.unopinionated.rules),
 
+                '@moso/no-unneeded-array-flat-map': 'off', // `unicorn/prefer-array-flat` (both presets) reports the same code
+
                 ...(!lessOpinionated && {
                     // Recommended rules
                     ...(assert.ok(!Array.isArray(unicornPlugin.configs.recommended)),
@@ -78,15 +80,16 @@ export const unicorn = async (
                     // Opinionated additions
                     'unicorn/custom-error-definition': 'error',
                     'unicorn/iteration-fallback-style': ['error', 'fallback'],
-                    'unicorn/no-instanceof-builtins': ['error', { strategy: 'strict', useErrorIsError: true }],
+                    'unicorn/no-instanceof-builtins': ['error', { exclude: ['Error'], strategy: 'strict' }], // `Error.isError` needs Node 24.3+
                     'unicorn/no-unsafe-dom-html': 'error',
-                    'unicorn/prefer-at': ['error', { checkAllIndexAccess: false }],
+                    'unicorn/prefer-at': 'error',
                     'unicorn/prefer-short-arrow-method': 'error',
                     // 'unicorn/prefer-temporal': 'error', // Too soon, will be enabled in the future
                     'unicorn/try-complexity': ['error', { max: 3 }],
 
                     // Opinionated disables
                     'unicorn/consistent-boolean-name': 'off',
+                    'unicorn/consistent-class-member-order': 'off', // clashes with perfectionist/sort-classes
                     'unicorn/consistent-compound-words': 'off',
                     'unicorn/consistent-conditional-object-spread': 'off',
                     'unicorn/consistent-export-decorator-position': 'off',
@@ -108,7 +111,6 @@ export const unicorn = async (
                     'unicorn/no-array-sort': 'off',
                     'unicorn/no-array-sort-for-min-max': 'off',
                     'unicorn/no-array-splice': 'off',
-                    'unicorn/no-async-promise-finally': 'off',
                     'unicorn/no-break-in-nested-loop': 'off',
                     'unicorn/no-chained-comparison': 'off',
                     'unicorn/no-empty-file': 'off',
@@ -137,7 +139,6 @@ export const unicorn = async (
                     'unicorn/operator-assignment': 'off',
                     'unicorn/prefer-array-from-async': 'off',
                     'unicorn/prefer-array-slice': 'off',
-                    'unicorn/prefer-dispose': 'off',
                     'unicorn/prefer-dom-node-remove': 'off',
                     'unicorn/prefer-early-return': 'off', // Clashes with @moso/prefer-early-return
                     'unicorn/prefer-flat-math-min-max': 'off',
