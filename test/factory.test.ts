@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import { ESLint } from 'eslint';
-import { it, vi } from 'vitest';
+import { it } from 'vitest';
 
 import { astro, baseline, ignores } from '../src/configs';
 import { StylisticConfigDefaults } from '../src/configs/stylistic';
@@ -345,6 +345,17 @@ it('lints TypeScript without type information when no `projectRoot` is set', asy
     await expect(eslint.lintText(code, { filePath: 'scratch.ts' })).resolves.toBeDefined();
 });
 
+it('parses TypeScript when the user sets `onUnsupportedTypeScriptVersion`', async ({ expect }) => {
+    const eslint = new ESLint({
+        overrideConfig: await moso({ typescript: { parserOptions: { onUnsupportedTypeScriptVersion: 'ignore' } } }),
+        overrideConfigFile: true,
+    });
+
+    const [result] = await eslint.lintText('export const count: number = 1;\n', { filePath: 'scratch.ts' });
+
+    expect(result.fatalErrorCount).toBe(0);
+});
+
 it.concurrent.for([
     ['TypeScript', true, '<script lang="ts">\n    let { label }: { label: string } = $props();\n\n    let count = $state(0);\n\n    const increment = (): void => {\n        count += 1;\n    };\n</script>\n\n<button type="button" onclick={increment}>{label}: {count}</button>\n'],
     ['JavaScript', false, '<script>\n    export let label;\n\n    let count = 0;\n\n    const increment = () => {\n        count += 1;\n    };\n</script>\n\n<button type="button" on:click={increment}>{label}: {count}</button>\n'],
@@ -362,11 +373,11 @@ it('parses Svelte rune modules with the Svelte parser when TypeScript is enabled
     const eslint = new ESLint({ overrideConfig: await moso({ svelte: true, typescript: true }), overrideConfigFile: true });
 
     const configs = await Promise.all(['src/lib/counter.svelte.ts', 'src/lib/counter.svelte.js'].map(
-        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<Linter.Config>,
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
     ));
 
     for (const config of configs)
-        expect((config.languageOptions?.parser as Linter.Parser).meta?.name).toBe('svelte-eslint-parser');
+        expect((config.languageOptions.parser as Linter.Parser).meta?.name).toBe('svelte-eslint-parser');
 });
 
 it('lets Svelte rune modules use `let` without the `mut_` prefix, while `svelte/prefer-const` still applies', async ({ expect }) => {
@@ -423,17 +434,8 @@ it('builds a config when called with no arguments', async ({ expect }) => {
     await expect(moso()).resolves.toSatisfy((configs: Linter.Config[]) => configs.length > 0);
 });
 
-it('prefers `typescript.projectRoot` over the deprecated top-level `projectRoot` and warns', async ({ expect, onTestFinished }) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    onTestFinished(() => warn.mockRestore());
-
-    const configs = await moso({
-        projectRoot: 'deprecated-root',
-        typescript: { projectRoot: import.meta.dirname },
-    });
-
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toContain('`projectRoot` option is deprecated');
+it('uses `typescript.projectRoot` as the `tsconfigRootDir`', async ({ expect }) => {
+    const configs = await moso({ typescript: { projectRoot: import.meta.dirname } });
 
     const rootDirs = collectParserOption(configs, 'tsconfigRootDir');
 
@@ -446,19 +448,196 @@ it('throws when the global options contain `files`', async ({ expect }) => {
         .rejects.toThrow('should not contain the "files" property');
 });
 
-it('warns and uses the deprecated top-level `projectRoot` when `typescript.projectRoot` is absent', async ({ expect, onTestFinished }) => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    onTestFinished(() => warn.mockRestore());
+it('throws when the global options contain the removed top-level `projectRoot`', async ({ expect }) => {
+    await expect(moso({ projectRoot: import.meta.dirname } as never))
+        .rejects.toThrow('top-level `projectRoot` option was removed');
+});
 
-    const configs = await moso({ projectRoot: import.meta.dirname });
+it('applies the TypeScript test overrides to test files only', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: { projectRoot: import.meta.dirname } }), overrideConfigFile: true });
 
-    expect(warn).toHaveBeenCalledOnce();
-    expect(warn.mock.calls[0][0]).toContain('`projectRoot` option is deprecated');
+    const [testFile, sourceFile] = await Promise.all(['src/counter.test.ts', 'src/counter.ts'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
 
-    const rootDirs = collectParserOption(configs, 'tsconfigRootDir');
+    expect(testFile.rules?.['@typescript-eslint/no-unsafe-class-instance-assignment']).toEqual([0]);
+    expect(sourceFile.rules?.['@typescript-eslint/no-unsafe-class-instance-assignment']).toEqual([2]);
 
-    expect(rootDirs.length).toBeGreaterThan(0);
-    expect(new Set(rootDirs)).toEqual(new Set([import.meta.dirname]));
+    // `test()` turns functional off; the TypeScript config must not turn it back on
+    expect(testFile.rules?.['functional/type-declaration-immutability']?.[0]).toBe(0);
+    expect(sourceFile.rules?.['functional/type-declaration-immutability']?.[0]).toBe(2);
+});
+
+it('turns off `@eslint-react/set-state-in-effect` with and without type information', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ react: true, typescript: { projectRoot: import.meta.dirname } }), overrideConfigFile: true });
+
+    const configs = await Promise.all(['src/App.tsx', 'src/App.jsx'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
+
+    for (const config of configs)
+        expect(config.rules?.['@eslint-react/set-state-in-effect']).toEqual([0]);
+});
+
+it('scopes `mode: application` to source files', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ mode: 'application', typescript: true }), overrideConfigFile: true });
+
+    await expect(eslint.calculateConfigForFile('src/settings.yaml')).resolves.toBeDefined();
+});
+
+it('gives the TypeScript project service only to type-aware files', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: { projectRoot: import.meta.dirname } }), overrideConfigFile: true });
+
+    const [javascript, typescript] = await Promise.all(['scripts/build.mjs', 'src/counter.ts'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
+
+    expect((javascript.languageOptions.parserOptions as Linter.ParserOptions).projectService).toBe(false);
+    expect((typescript.languageOptions.parserOptions as Linter.ParserOptions).projectService).toBeTruthy();
+});
+
+it.for<[string, { disableTypeAwareRules?: boolean; ignoresTypeAware?: string[] }, string]>([
+    ['disableTypeAwareRules', { disableTypeAwareRules: true }, 'src/counter.ts'],
+    ['ignoresTypeAware', { ignoresTypeAware: ['**/legacy/**'] }, 'src/legacy/counter.ts'],
+])('turns the type-aware layer off with `%s`', async ([, typescript, filePath], { expect }) => {
+    const eslint = new ESLint({
+        overrideConfig: await moso({ typescript: { projectRoot: import.meta.dirname, ...typescript } }),
+        overrideConfigFile: true,
+    });
+
+    const config = await (eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['@typescript-eslint/no-floating-promises']?.[0] ?? 0).toBe(0);
+    expect((config.languageOptions.parserOptions as Linter.ParserOptions).projectService).toBe(false);
+});
+
+it('keeps `interface` allowed in declaration files', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: true }), overrideConfigFile: true });
+
+    const config = await (eslint.calculateConfigForFile('src/vite-env.d.ts') as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['@typescript-eslint/consistent-type-definitions']?.[0]).toBe(0);
+});
+
+it('leaves the order of package.json `files` alone', async ({ expect }) => {
+    const eslint = new ESLint({ fix: true, overrideConfig: await moso({ jsonc: true }), overrideConfigFile: true });
+    const code = '{\n    "name": "pkg",\n    "files": [\n        "dist",\n        "!dist/**/*.map"\n    ]\n}\n';
+
+    const [result] = await eslint.lintText(code, { filePath: 'package.json' });
+
+    expect((JSON.parse(result.output ?? code) as { files: string[] }).files).toEqual(['dist', '!dist/**/*.map']);
+});
+
+it('throws when `ignores` is given a plain array', async ({ expect }) => {
+    await expect(moso({ ignores: ['**/dist'] } as never))
+        .rejects.toThrow('`ignores` option takes an object');
+});
+
+it('keeps `react.overrides` in type-aware files', async ({ expect }) => {
+    const eslint = new ESLint({
+        overrideConfig: await moso({
+            react: { overrides: { '@eslint-react/no-array-index-key': 'off' } },
+            typescript: { projectRoot: import.meta.dirname },
+        }),
+        overrideConfigFile: true,
+    });
+
+    const config = await (eslint.calculateConfigForFile('src/App.tsx') as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['@eslint-react/no-array-index-key']?.[0]).toBe(0);
+    expect(config.rules?.['@eslint-react/no-leaked-conditional-rendering']?.[0]).toBe(2);
+});
+
+it('lets eslint-plugin-n read the Node.js version from the project `engines`', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: false }), overrideConfigFile: true });
+
+    const config = await (eslint.calculateConfigForFile('src/server.js') as Promise<ESLint.CalculatedConfig>);
+
+    expect((config.settings as { node?: unknown } | undefined)?.node).toBeUndefined();
+});
+
+it('declares the Vitest globals in test files only', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: false }), overrideConfigFile: true });
+
+    const [testFile, sourceFile] = await Promise.all(['src/counter.test.js', 'src/counter.js'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
+
+    expect(testFile.languageOptions.globals).toHaveProperty('vi');
+    expect(sourceFile.languageOptions.globals).not.toHaveProperty('vi');
+    expect(testFile.rules?.['vitest/no-focused-tests']?.[0]).toBe(0);
+});
+
+it('passes a custom Tailwind v3 config path to the plugin', async ({ expect }) => {
+    const configs = await moso({ tailwind: { config: 'configs/tw.config.js' } });
+
+    expect(configs.find((config) => config.name === 'moso/tailwind')?.settings?.['better-tailwindcss'])
+        .toEqual({ tailwindConfig: 'configs/tw.config.js' });
+});
+
+it('only accepts options in the first argument, not flat-config keys', async ({ expect }) => {
+    // @ts-expect-error -- `rules` belongs in a later argument; the first one is options only
+    const configs = await moso({ rules: { 'no-console': 'off' } });
+
+    expect(configs.length).toBeGreaterThan(0);
+});
+
+it('enables perfectionist given as an object, even with `lessOpinionated`', async ({ expect }) => {
+    const configs = await moso({ lessOpinionated: true, perfectionist: { overrides: {} } });
+
+    expect(configs.some((config) => config.name === 'moso/perfectionist')).toBe(true);
+});
+
+it.for([
+    ['jsx.overridesA11y survives React', { jsx: { a11y: true, overridesA11y: { 'jsx-a11y/alt-text': 'off' } }, react: { a11y: true } }, 'src/App.tsx', 'jsx-a11y/alt-text', 0],
+    ['React follows lessOpinionated', { lessOpinionated: true, react: { a11y: true } }, 'src/App.js', 'jsx-a11y/anchor-is-valid', 2],
+] as const)('applies one a11y rule set: %s', async ([, options, filePath, rule, severity], { expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ ...options, typescript: false }), overrideConfigFile: true });
+
+    const config = await (eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.[rule]?.[0]).toBe(severity);
+});
+
+it('keeps erasable-syntax rules off declaration files', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ typescript: true }), overrideConfigFile: true });
+
+    const [declaration, source] = await Promise.all(['src/types.d.ts', 'src/counter.ts'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
+
+    expect(declaration.rules?.['erasable-syntax-only/enums']).toBeUndefined();
+    expect(source.rules?.['erasable-syntax-only/enums']?.[0]).toBe(2);
+});
+
+it('drops the Vue spacing wrappers with `stylistic: false`', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ stylistic: false, vue: true }), overrideConfigFile: true });
+
+    const config = await (eslint.calculateConfigForFile('src/App.vue') as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['vue/space-infix-ops']).toBeUndefined();
+});
+
+it('respects a `functional/no-let` override outside type-aware files', async ({ expect }) => {
+    const eslint = new ESLint({
+        overrideConfig: await moso({ functional: { overrides: { 'functional/no-let': 'off' } }, typescript: false }),
+        overrideConfigFile: true,
+    });
+
+    const config = await (eslint.calculateConfigForFile('src/counter.js') as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['functional/no-let']?.[0]).toBe(0);
+});
+
+it('keeps JavaScript-only rules off data files', async ({ expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({}), overrideConfigFile: true });
+
+    const [yaml, script] = await Promise.all(['src/settings.yaml', 'src/counter.ts'].map(
+        async (filePath) => eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>,
+    ));
+
+    expect(yaml.rules?.['promise/param-names']).toBeUndefined();
+    expect(script.rules?.['promise/param-names']?.[0]).toBe(2);
 });
 
 it('merges user `projectService` options when `useDefaultDefaultProject` is false', async ({ expect }) => {
