@@ -4,7 +4,7 @@ Disallow *authoring* barrel files in your project.
 
 ## Rule Details
 
-Barrel files (modules that mostly re-export other modules) force the module loader to resolve, load, and evaluate every re-exported file whenever anything imports the barrel - even when only one export is needed. This slows down startup, bloats bundles that cannot tree-shake perfectly, and creates import cycles. This rule counts re-exports (`export { a } from`, `export * from`, and re-exported import specifiers) and reports the module once it reaches the configured threshold.
+Barrel files (modules that mostly re-export other modules) force the module loader to resolve, load, and evaluate every re-exported file whenever anything imports the barrel - even when only one export is needed. This slows down startup, bloats bundles that cannot tree-shake perfectly, and creates import cycles. This rule counts re-exports (`export { a } from`, `export * from`, re-exported import specifiers, and shorthand properties of a default-exported object like `export default { a, b }`) and reports the module once it reaches the configured threshold. Non-shorthand properties (`export default { content: [], theme: {} }`) are not counted, so config and meta objects (Tailwind, Vue Options API, Storybook) are not flagged.
 
 ## Examples
 
