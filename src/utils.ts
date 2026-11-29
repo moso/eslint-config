@@ -55,32 +55,7 @@ export const checkFilePath = (path: string): string => {
 export const flattenRules = (configs: ReadonlyArray<Linter.Config>): NonNullable<Linter.Config['rules']> =>
     configs.reduce<NonNullable<Linter.Config['rules']>>((acc, config) => Object.assign(acc, config.rules), {});
 
-/**
- * Auto-numbering for unnamed `globalIgnores` items.
- */
-const nextGlobalIgnoresName = ((): (() => string) => {
-    const mut_counter = { count: 0 };
-    return () => `globalIgnores ${String(mut_counter.count++)}`;
-})();
-
-/**
- * Build a global-ignores config item (an item with only `ignores`,
- * which ESLint applies to the entire run).
- *
- * @param ignorePatterns - Glob patterns to ignore; must contain at least one entry.
- * @param name - Config item name; auto-numbered when omitted.
- * @returns A flat config item carrying only the ignore patterns.
- * @throws TypeError when `ignorePatterns` is not a non-empty array.
- */
-export const globalIgnores = (ignorePatterns: ReadonlyArray<string>, name?: string): TypedFlatConfigItem => {
-    if (!Array.isArray(ignorePatterns)) throw new TypeError('`ignorePatterns` must be an array');
-    if (ignorePatterns.length === 0) throw new TypeError('`ignorePatterns` must contain at least one pattern');
-
-    return {
-        name: name ?? nextGlobalIgnoresName(),
-        ignores: ignorePatterns,
-    };
-};
+export { globalIgnores } from 'eslint/config';
 
 /**
  * Await a value and unwrap its `default` export when present.

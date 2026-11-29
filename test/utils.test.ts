@@ -1,3 +1,4 @@
+import { globalIgnores as eslintGlobalIgnores } from 'eslint/config';
 import {
     afterEach,
     describe,
@@ -56,28 +57,8 @@ describe('flattenRules', () => {
 });
 
 describe('globalIgnores', () => {
-    it('uses the explicit name when given', () => {
-        expect(globalIgnores(['dist'], 'my-ignores')).toStrictEqual({
-            ignores: ['dist'],
-            name: 'my-ignores',
-        });
-    });
-
-    it('auto-numbers the name when omitted', () => {
-        const first = globalIgnores(['dist']);
-        const second = globalIgnores(['dist']);
-
-        expect(first.name).toMatch(/^globalIgnores \d+$/u);
-        expect(second.name).toMatch(/^globalIgnores \d+$/u);
-        expect(first.name).not.toBe(second.name);
-    });
-
-    it('throws a TypeError when patterns are not an array', () => {
-        expect(() => globalIgnores('dist' as never)).toThrow(TypeError);
-    });
-
-    it('throws a TypeError on an empty array', () => {
-        expect(() => globalIgnores([])).toThrow(TypeError);
+    it('re-exports ESLint\'s own helper', () => {
+        expect(globalIgnores).toBe(eslintGlobalIgnores);
     });
 });
 
