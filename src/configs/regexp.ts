@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -13,18 +13,13 @@ export const regexp = async (options: Readonly<OptionsOverrides>): Promise<Typed
     return [
         {
             name: 'moso/regexp',
+            files: [GLOB_SCRIPT],
             plugins: {
                 'regexp': memoize(regexpPlugin, 'eslint-plugin-regexp'),
             },
             rules: {
-                'no-empty-character-class': 'off',
-                'no-invalid-regexp': 'off',
-                'no-useless-backreference': 'off',
-
                 ...(assert.ok(!Array.isArray(regexpPlugin.configs['flat/recommended'])),
                 regexpPlugin.configs['flat/recommended'].rules),
-
-                'regexp/no-super-linear-backtracking': 'error',
 
                 // Accept Annex B
                 'regexp/strict': 'off',

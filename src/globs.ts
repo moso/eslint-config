@@ -1,5 +1,7 @@
 export const GLOB_SRC_EXT = '?([cm])[jt]s?(x)';
 export const GLOB_SRC = '**/*.?([cm])[jt]s?(x)';
+// Every file that holds JS/TS code, framework components included; keeps JS-only rules off JSON/YAML/TOML
+export const GLOB_SCRIPT = '**/*.{?([cm])[jt]s?(x),astro,svelte,vue}';
 
 export const GLOB_JS = '**/*.?([cm])js';
 export const GLOB_JSX = '**/*.?([cm])jsx';

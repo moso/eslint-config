@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -38,6 +38,7 @@ export const e18e = async (
     return [
         {
             name: 'moso/e18e/rules',
+            files: [GLOB_SCRIPT],
             plugins: {
                 'e18e': memoize(e18ePlugin, '@e18e/eslint-plugin'),
             },

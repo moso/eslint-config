@@ -1,3 +1,4 @@
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -19,6 +20,7 @@ export const security = async (options: Readonly<OptionsSecurity>): Promise<Type
     return [
         {
             name: 'moso/security',
+            files: [GLOB_SCRIPT],
             plugins: {
                 security: memoize(securityPlugin, 'eslint-plugin-security'),
             },
