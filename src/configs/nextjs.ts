@@ -32,7 +32,6 @@ export const nextjs = async (options: Readonly<OptionsNextJS & Required<OptionsF
                 sourceType: 'module',
             },
             settings: {
-                react: { version: 'detect' },
                 ...(rootDir !== undefined && { next: { rootDir } }),
             },
             rules: {

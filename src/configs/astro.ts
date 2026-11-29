@@ -69,10 +69,7 @@ export const astro = async (
                 parserOptions: {
                     extraFileExtensions: ['.astro'],
                     parser: typescript ? typescriptParser : undefined,
-                    ...(typescript && {
-                        ...typeAwareParserOptions,
-                        ...(Boolean(projectService) && { project: true }),
-                    }),
+                    ...(typescript && typeAwareParserOptions),
                 },
                 sourceType: 'module',
             },
