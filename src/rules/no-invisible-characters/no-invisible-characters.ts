@@ -22,11 +22,8 @@ const INVISIBLE_SOURCE = [
         /\u{E0000}-\u{E001F}/u,
         /\u{E0100}-\u{E01EF}/u,
     ),
-    // ZWJ, presentation selectors and tags build emoji (👩‍💻 ❤️ 1️⃣ 🏴󠁧󠁢󠁳󠁣󠁴󠁿): report them only outside an emoji sequence.
-    // Every lookaround is bounded, so matching stays linear.
     (/(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}]\u{FE0F}?)\u{200D}|\u{200D}(?!\p{Extended_Pictographic})/u).source,
     (/(?<![\p{Extended_Pictographic}#*0-9])[\u{FE0E}\u{FE0F}]/u).source,
-    // Subdivision flags are 🏴 + at most 6 tag characters + cancel tag.
     (/(?<!\u{1F3F4}[\u{E0020}-\u{E007E}]{0,6})[\u{E0020}-\u{E007F}]/u).source,
 ].join('|');
 

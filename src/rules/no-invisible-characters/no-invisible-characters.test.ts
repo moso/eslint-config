@@ -34,7 +34,6 @@ const valids = [
     'class Example { #hidden = 1; }',
     'const element = <div className="x">text</div>;',
     '// plain line comment\n/* plain block comment */',
-    // Emoji sequences built from ZWJ, presentation selectors and tags
     'const heart = "\u{2764}\u{FE0F}";',
     'const coder = "\u{1F469}\u{200D}\u{1F4BB}";',
     'const coder = "\u{1F469}\u{1F3FD}\u{200D}\u{1F4BB}";',
@@ -58,7 +57,6 @@ runTest({
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: '"\\u{E0100}example\\u{E0100}"',
         },
-        // A backslash already escapes the character: its escape completes `\u…` instead of becoming `\\u…`
         {
             code: '"a\\\u{200B}b"',
             errors: [{ messageId: 'noInvisibleCharacter' }],
@@ -84,13 +82,11 @@ runTest({
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: '"a\\\\\\u200Bb"',
         },
-        // An even backslash run escapes itself, not the character
         {
             code: '"a\\\\\u{200B}b"',
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: '"a\\\\\\u200Bb"',
         },
-        // JSX text has no backslash escapes
         {
             code: 'const element = <p>a\\\u{200B}b</p>;',
             errors: [{ messageId: 'noInvisibleCharacter' }],
@@ -121,7 +117,6 @@ runTest({
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: 'const element = <div>a&#x200B;b</div>;',
         },
-        // Tags read `.raw`, where an escape sequence is not the character it replaces
         {
             code: 'const raw = String.raw`a\u{200B}b`;',
             errors: [{ messageId: 'noInvisibleCharacter' }],
@@ -147,7 +142,6 @@ runTest({
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: 'const raw = tag`${"a\\u200Bb"}`;',
         },
-        // Regex flags are kept: adding `u` would change what `.`, `[^…]` and `i` match
         {
             code: 'const re = /a\u{200B}b/;',
             errors: [{ messageId: 'noInvisibleCharacter' }],
@@ -203,7 +197,6 @@ runTest({
             errors: [{ messageId: 'noInvisibleCharacter' }],
             output: null,
         },
-        // Emoji building blocks outside an emoji sequence
         {
             code: '"a\u{200D}b"',
             errors: [{ messageId: 'noInvisibleCharacter' }],
