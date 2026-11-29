@@ -1,3 +1,5 @@
+import { AST_NODE_TYPES } from '@typescript-eslint/utils';
+
 import { createRule } from '../utils';
 
 import type { TSESTree } from '@typescript-eslint/utils';
@@ -21,8 +23,10 @@ const ruleNoStringInterpolation: createRuleType = createRule({
         },
     },
     create: (context) => ({
-        TemplateLiteral: ({ expressions }: TSESTree.TemplateLiteral) => {
-            for (const expression of expressions) {
+        TemplateLiteral: (node: TSESTree.TemplateLiteral) => {
+            if (node.parent.type === AST_NODE_TYPES.TaggedTemplateExpression && node.parent.quasi === node) return;
+
+            for (const expression of node.expressions) {
                 if (isMultiline(expression)) {
                     context.report({
                         node: expression,
