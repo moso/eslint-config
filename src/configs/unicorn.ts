@@ -70,7 +70,7 @@ export const unicorn = async (
                 ...(assert.ok(!Array.isArray(unicornPlugin.configs.unopinionated)),
                 unicornPlugin.configs.unopinionated.rules),
 
-                '@moso/no-unneeded-array-flat-map': 'off', // `unicorn/prefer-array-flat` (both presets) reports the same code
+                '@moso/no-unneeded-array-flat-map': 'off', // Clashes with unicorn/prefer-array-flat
 
                 ...(!lessOpinionated && {
                     // Recommended rules
@@ -80,7 +80,7 @@ export const unicorn = async (
                     // Opinionated additions
                     'unicorn/custom-error-definition': 'error',
                     'unicorn/iteration-fallback-style': ['error', 'fallback'],
-                    'unicorn/no-instanceof-builtins': ['error', { exclude: ['Error'], strategy: 'strict' }], // `Error.isError` needs Node 24.3+
+                    'unicorn/no-instanceof-builtins': ['error', { exclude: ['Error'], strategy: 'strict' }],
                     'unicorn/no-unsafe-dom-html': 'error',
                     'unicorn/prefer-at': 'error',
                     'unicorn/prefer-short-arrow-method': 'error',
