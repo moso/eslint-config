@@ -110,6 +110,9 @@
     "name": "moso/ignores/gitignore",
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/imports",
     "plugins": [
       "@moso",
@@ -140,6 +143,9 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/security",
     "plugins": [
       "security",
@@ -394,7 +400,6 @@
       "node/prefer-global/text-decoder",
       "node/prefer-global/text-encoder",
       "node/prefer-global/url-search-params",
-      "- node/no-top-level-await",
       "node/callback-return",
       "node/handle-callback-err",
       "node/no-callback-literal",
@@ -409,13 +414,11 @@
       "node/prefer-promises/dns",
       "node/prefer-promises/fs",
     ],
-    "settings": {
-      "node": {
-        "version": "^22.22.3 || >=24",
-      },
-    },
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/promise",
     "plugins": [
       "promise",
@@ -430,24 +433,25 @@
       "promise/param-names",
       "promise/valid-params",
       "- promise/always-return",
-      "- promise/avoid-new",
       "promise/catch-or-return",
-      "- promise/no-native",
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/regexp",
     "plugins": [
       "regexp",
     ],
     "rules": [
-      "- no-empty-character-class",
-      "- no-invalid-regexp",
-      "- no-useless-backreference",
       "no-control-regex",
       "no-misleading-character-class",
       "no-regex-spaces",
       "prefer-regex-literals",
+      "- no-invalid-regexp",
+      "- no-useless-backreference",
+      "- no-empty-character-class",
       "regexp/confusing-quantifier",
       "regexp/control-character-escape",
       "regexp/match-any",
@@ -532,7 +536,7 @@
       "- unicorn/consistent-arrow-return-style",
       "unicorn/consistent-assert",
       "- unicorn/consistent-boolean-name",
-      "unicorn/consistent-class-member-order",
+      "- unicorn/consistent-class-member-order",
       "- unicorn/consistent-compound-words",
       "- unicorn/consistent-conditional-object-spread",
       "unicorn/consistent-date-clone",
@@ -903,6 +907,7 @@
       "unicorn/text-encoding-identifier-case",
       "unicorn/throw-new-error",
       "unicorn/try-complexity",
+      "- @moso/no-unneeded-array-flat-map",
       "- logical-assignment-operators",
       "- no-nested-ternary",
     ],
@@ -1002,6 +1007,9 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/e18e/rules",
     "plugins": [
       "e18e",
@@ -1027,6 +1035,9 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/functional",
     "plugins": [
       "functional",
@@ -1049,9 +1060,9 @@
       "- functional/prefer-immutable-types",
       "functional/prefer-property-signatures",
       "- functional/prefer-readonly-type",
-      "functional/prefer-tacit",
+      "- functional/prefer-tacit",
       "functional/readonly-type",
-      "- functional/type-declaration-immutability",
+      "functional/type-declaration-immutability",
       "- @typescript-eslint/prefer-readonly-parameter-types",
     ],
     "settings": {
@@ -1074,6 +1085,9 @@
     },
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/functional/disable-type-aware",
     "rules": [
       "- functional/functional-parameters",
@@ -1089,7 +1103,6 @@
       "- functional/prefer-tacit",
       "- functional/readonly-type",
       "- functional/type-declaration-immutability",
-      "functional/no-let",
     ],
   },
   {
@@ -1115,6 +1128,9 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/perfectionist",
     "plugins": [
       "perfectionist",
@@ -1145,7 +1161,6 @@
     ],
   },
   {
-    "languageOptions": {},
     "name": "moso/test/setup",
     "plugins": [
       "no-only-tests",
@@ -1165,6 +1180,7 @@
       "**/?(.)*.bench.?([cm])[jt]s?(x)",
       "**/?(.)*.benchmark.?([cm])[jt]s?(x)",
     ],
+    "languageOptions": {},
     "name": "moso/test/rules",
     "rules": [
       "- functional/functional-parameters",
@@ -1192,7 +1208,7 @@
       "vitest/no-commented-out-tests",
       "vitest/no-conditional-expect",
       "vitest/no-disabled-tests",
-      "vitest/no-focused-tests",
+      "- vitest/no-focused-tests",
       "vitest/no-identical-title",
       "vitest/no-import-node-test",
       "vitest/no-interpolation-in-snapshots",
@@ -1261,7 +1277,6 @@
         "extraFileExtensions": [],
         "jsxPragma": undefined,
         "sourceType": "module",
-        "warnOnUnsupportedTypeScriptVersion": true,
       },
     },
     "name": "moso/typescript/setup",
@@ -1338,7 +1353,6 @@
       "@typescript-eslint/prefer-literal-enum-member",
       "@typescript-eslint/unified-signatures",
       "@moso/no-force-cast-via-top-type",
-      "@typescript-eslint/consistent-type-definitions",
       "@typescript-eslint/adjacent-overload-signatures",
       "@typescript-eslint/array-type",
       "@typescript-eslint/ban-tslint-comment",
@@ -1346,6 +1360,7 @@
       "@typescript-eslint/consistent-generic-constructors",
       "@typescript-eslint/consistent-indexed-object-style",
       "@typescript-eslint/consistent-type-assertions",
+      "@typescript-eslint/consistent-type-definitions",
       "@typescript-eslint/no-confusing-non-null-assertion",
       "- no-empty-function",
       "@typescript-eslint/no-empty-function",
@@ -1367,6 +1382,12 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
+    "ignores": [
+      "**/?(.)*.d.?([cm])ts",
+    ],
     "name": "moso/typescript/erasable-syntax",
     "plugins": [
       "erasable-syntax-only",
@@ -1386,37 +1407,6 @@
     "name": "moso/typescript/svelte-overrides",
     "rules": [
       "@typescript-eslint/naming-convention",
-    ],
-  },
-  {
-    "files": [
-      "**/?(.)*.d.?([cm])ts",
-    ],
-    "name": "moso/typescript/dts-overrides",
-    "rules": [
-      "- @eslint-community/eslint-comments/no-unlimited-disable",
-      "- @stylistic/quote-props",
-      "- no-duplicate-imports",
-      "- no-restricted-syntax",
-      "- unused-imports/no-unused-vars",
-    ],
-  },
-  {
-    "files": [
-      [
-        "**/__tests__/**/?(.)*.?([cm])[jt]s?(x)",
-        "**/?(.)*.spec.?([cm])[jt]s?(x)",
-        "**/?(.)*.test.?([cm])[jt]s?(x)",
-        "**/?(.)*.bench.?([cm])[jt]s?(x)",
-        "**/?(.)*.benchmark.?([cm])[jt]s?(x)",
-      ],
-    ],
-    "name": "moso/typescript/test-overrides",
-    "rules": [
-      "- @typescript-eslint/consistent-type-definitions",
-      "- @typescript-eslint/no-unused-expressions",
-      "- @typescript-eslint/triple-slash-reference",
-      "- no-unused-expressions",
     ],
   },
   {
@@ -1540,7 +1530,7 @@
     ],
     "settings": {
       "better-tailwindcss": {
-        "config": "tailwind.config.js",
+        "tailwindConfig": undefined,
       },
     },
   },
@@ -1656,8 +1646,11 @@
     ],
     "name": "moso/disables/dts",
     "rules": [
+      "- no-duplicate-imports",
       "- no-restricted-syntax",
       "- @eslint-community/eslint-comments/no-unlimited-disable",
+      "- @stylistic/quote-props",
+      "- @typescript-eslint/consistent-type-definitions",
       "- import-lite/no-duplicates",
       "- unused-imports/no-unused-vars",
     ],
@@ -1745,11 +1738,13 @@
       "- @typescript-eslint/no-unsafe-argument",
       "- @typescript-eslint/no-unsafe-assignment",
       "- @typescript-eslint/no-unsafe-call",
+      "- @typescript-eslint/no-unsafe-class-instance-assignment",
       "- @typescript-eslint/no-unsafe-member-access",
       "- @typescript-eslint/no-unsafe-return",
       "- @typescript-eslint/no-unused-expressions",
       "- @typescript-eslint/no-unused-vars",
       "- @typescript-eslint/strict-boolean-expressions",
+      "- @typescript-eslint/triple-slash-reference",
     ],
   },
   {
@@ -1778,7 +1773,6 @@
       "- functional/prefer-tacit",
       "- functional/readonly-type",
       "- functional/type-declaration-immutability",
-      "- jsdoc/check-examples",
       "- jsdoc/check-indentation",
       "- jsdoc/check-line-alignment",
       "- jsdoc/check-param-names",

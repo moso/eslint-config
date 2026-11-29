@@ -108,6 +108,9 @@
     "name": "moso/ignores/gitignore",
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/imports",
     "plugins": [
       "@moso",
@@ -138,6 +141,9 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/security",
     "plugins": [
       "security",
@@ -373,13 +379,11 @@
       "node/prefer-global/text-encoder",
       "node/prefer-global/url-search-params",
     ],
-    "settings": {
-      "node": {
-        "version": "^22.22.3 || >=24",
-      },
-    },
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/promise",
     "plugins": [
       "promise",
@@ -396,18 +400,21 @@
     ],
   },
   {
+    "files": [
+      "**/*.{?([cm])[jt]s?(x),astro,svelte,vue}",
+    ],
     "name": "moso/regexp",
     "plugins": [
       "regexp",
     ],
     "rules": [
-      "- no-empty-character-class",
-      "- no-invalid-regexp",
-      "- no-useless-backreference",
       "no-control-regex",
       "no-misleading-character-class",
       "no-regex-spaces",
       "prefer-regex-literals",
+      "- no-invalid-regexp",
+      "- no-useless-backreference",
+      "- no-empty-character-class",
       "regexp/confusing-quantifier",
       "regexp/control-character-escape",
       "regexp/match-any",
@@ -863,6 +870,7 @@
       "unicorn/text-encoding-identifier-case",
       "unicorn/throw-new-error",
       "- unicorn/try-complexity",
+      "- @moso/no-unneeded-array-flat-map",
     ],
   },
   {
@@ -882,7 +890,7 @@
       "@stylistic/dot-location",
       "@stylistic/eol-last",
       "@stylistic/generator-star-spacing",
-      "@stylistic/indent",
+      "- @stylistic/indent",
       "@stylistic/indent-binary-ops",
       "@stylistic/key-spacing",
       "@stylistic/keyword-spacing",
@@ -978,7 +986,6 @@
     ],
   },
   {
-    "languageOptions": {},
     "name": "moso/test/setup",
     "plugins": [
       "no-only-tests",
@@ -998,6 +1005,7 @@
       "**/?(.)*.bench.?([cm])[jt]s?(x)",
       "**/?(.)*.benchmark.?([cm])[jt]s?(x)",
     ],
+    "languageOptions": {},
     "name": "moso/test/rules",
     "rules": [
       "no-only-tests/no-only-tests",
@@ -1005,7 +1013,7 @@
       "vitest/no-commented-out-tests",
       "vitest/no-conditional-expect",
       "vitest/no-disabled-tests",
-      "vitest/no-focused-tests",
+      "- vitest/no-focused-tests",
       "vitest/no-identical-title",
       "vitest/no-import-node-test",
       "vitest/no-interpolation-in-snapshots",
@@ -1074,7 +1082,6 @@
         "extraFileExtensions": [],
         "jsxPragma": undefined,
         "sourceType": "module",
-        "warnOnUnsupportedTypeScriptVersion": true,
       },
     },
     "name": "moso/typescript/setup",
@@ -1173,37 +1180,6 @@
       "@typescript-eslint/no-use-before-define",
       "@typescript-eslint/no-useless-constructor",
       "- @typescript-eslint/parameter-properties",
-    ],
-  },
-  {
-    "files": [
-      "**/?(.)*.d.?([cm])ts",
-    ],
-    "name": "moso/typescript/dts-overrides",
-    "rules": [
-      "- @eslint-community/eslint-comments/no-unlimited-disable",
-      "- @stylistic/quote-props",
-      "- no-duplicate-imports",
-      "- no-restricted-syntax",
-      "- unused-imports/no-unused-vars",
-    ],
-  },
-  {
-    "files": [
-      [
-        "**/__tests__/**/?(.)*.?([cm])[jt]s?(x)",
-        "**/?(.)*.spec.?([cm])[jt]s?(x)",
-        "**/?(.)*.test.?([cm])[jt]s?(x)",
-        "**/?(.)*.bench.?([cm])[jt]s?(x)",
-        "**/?(.)*.benchmark.?([cm])[jt]s?(x)",
-      ],
-    ],
-    "name": "moso/typescript/test-overrides",
-    "rules": [
-      "- @typescript-eslint/consistent-type-definitions",
-      "- @typescript-eslint/no-unused-expressions",
-      "- @typescript-eslint/triple-slash-reference",
-      "- no-unused-expressions",
     ],
   },
   {
@@ -1323,7 +1299,7 @@
     ],
     "settings": {
       "better-tailwindcss": {
-        "config": "tailwind.config.js",
+        "tailwindConfig": undefined,
       },
     },
   },
@@ -1439,8 +1415,11 @@
     ],
     "name": "moso/disables/dts",
     "rules": [
+      "- no-duplicate-imports",
       "- no-restricted-syntax",
       "- @eslint-community/eslint-comments/no-unlimited-disable",
+      "- @stylistic/quote-props",
+      "- @typescript-eslint/consistent-type-definitions",
       "- import-lite/no-duplicates",
       "- unused-imports/no-unused-vars",
     ],
@@ -1528,11 +1507,13 @@
       "- @typescript-eslint/no-unsafe-argument",
       "- @typescript-eslint/no-unsafe-assignment",
       "- @typescript-eslint/no-unsafe-call",
+      "- @typescript-eslint/no-unsafe-class-instance-assignment",
       "- @typescript-eslint/no-unsafe-member-access",
       "- @typescript-eslint/no-unsafe-return",
       "- @typescript-eslint/no-unused-expressions",
       "- @typescript-eslint/no-unused-vars",
       "- @typescript-eslint/strict-boolean-expressions",
+      "- @typescript-eslint/triple-slash-reference",
     ],
   },
   {
@@ -1541,7 +1522,6 @@
     ],
     "name": "moso/disables/typings",
     "rules": [
-      "- jsdoc/check-examples",
       "- jsdoc/check-indentation",
       "- jsdoc/check-line-alignment",
       "- jsdoc/check-param-names",

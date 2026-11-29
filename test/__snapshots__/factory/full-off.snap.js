@@ -255,8 +255,11 @@
     ],
     "name": "moso/disables/dts",
     "rules": [
+      "- no-duplicate-imports",
       "- no-restricted-syntax",
       "- @eslint-community/eslint-comments/no-unlimited-disable",
+      "- @stylistic/quote-props",
+      "- @typescript-eslint/consistent-type-definitions",
       "- import-lite/no-duplicates",
       "- unused-imports/no-unused-vars",
     ],
@@ -344,11 +347,13 @@
       "- @typescript-eslint/no-unsafe-argument",
       "- @typescript-eslint/no-unsafe-assignment",
       "- @typescript-eslint/no-unsafe-call",
+      "- @typescript-eslint/no-unsafe-class-instance-assignment",
       "- @typescript-eslint/no-unsafe-member-access",
       "- @typescript-eslint/no-unsafe-return",
       "- @typescript-eslint/no-unused-expressions",
       "- @typescript-eslint/no-unused-vars",
       "- @typescript-eslint/strict-boolean-expressions",
+      "- @typescript-eslint/triple-slash-reference",
     ],
   },
   {
@@ -357,7 +362,6 @@
     ],
     "name": "moso/disables/typings",
     "rules": [
-      "- jsdoc/check-examples",
       "- jsdoc/check-indentation",
       "- jsdoc/check-line-alignment",
       "- jsdoc/check-param-names",
