@@ -177,11 +177,11 @@ export const vue = async (
                         ignoreConstructors: false,
                     },
                 ],
+                'vue/one-component-per-file': 'off',
                 'vue/prefer-separate-static-class': 'error',
                 'vue/prefer-template': 'error',
                 'vue/prop-name-casing': ['error', 'camelCase'],
-                'vue/space-infix-ops': 'error',
-                'vue/space-unary-ops': ['error', { nonwords: false, words: true }],
+                'vue/require-default-prop': 'off',
 
                 ...(stylisticEnabled && {
                     // 'vue/array-bracket-spacing': ['error', 'never'], // Disabled until eslint-plugin-vue supports @stylistic v6
@@ -230,11 +230,9 @@ export const vue = async (
                     // 'vue/object-curly-newline': 'off',
                     // 'vue/object-curly-spacing': ['error', 'always'], // Disabled until eslint-plugin-vue supports @stylistic v6
                     // 'vue/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }], // Disabled until eslint-plugin-vue supports @stylistic v6
-                    'vue/one-component-per-file': 'off',
                     'vue/operator-linebreak': ['error', 'before'],
                     'vue/padding-line-between-blocks': ['error', 'always'],
                     'vue/quote-props': ['error', 'consistent-as-needed'],
-                    'vue/require-default-prop': 'off',
                     'vue/singleline-html-element-content-newline': [
                         'error',
                         {
@@ -255,6 +253,8 @@ export const vue = async (
                         },
                     ],
                     'vue/space-in-parens': ['error', 'never'],
+                    'vue/space-infix-ops': 'error',
+                    'vue/space-unary-ops': ['error', { nonwords: false, words: true }],
                     'vue/template-curly-spacing': 'error',
                 }),
 

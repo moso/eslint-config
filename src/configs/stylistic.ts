@@ -99,26 +99,24 @@ export const stylistic = async (
                     '@stylistic/dot-location': ['error', 'property'],
                     '@stylistic/eol-last': ['error', 'always'],
                     '@stylistic/generator-star-spacing': ['error', 'after'],
-                    '@stylistic/indent': typescript
-                        ? 'off'
-                        : [
-                            'error',
-                            indent,
-                            {
-                                ignoreComments: false,
-                                flatTernaryExpressions: false,
-                                outerIIFEBody: 1,
-                                ArrayExpression: 1,
-                                CallExpression: { arguments: 1 },
-                                FunctionDeclaration: { parameters: 1, body: 1 },
-                                FunctionExpression: { parameters: 1, body: 1 },
-                                ImportDeclaration: 1,
-                                MemberExpression: 'off',
-                                ObjectExpression: 1,
-                                SwitchCase: 1,
-                                VariableDeclarator: 1,
-                            },
-                        ],
+                    '@stylistic/indent': [
+                        'error',
+                        indent,
+                        {
+                            ignoreComments: false,
+                            flatTernaryExpressions: false,
+                            outerIIFEBody: 1,
+                            ArrayExpression: 1,
+                            CallExpression: { arguments: 1 },
+                            FunctionDeclaration: { parameters: 1, body: 1 },
+                            FunctionExpression: { parameters: 1, body: 1 },
+                            ImportDeclaration: 1,
+                            MemberExpression: 'off',
+                            ObjectExpression: 1,
+                            SwitchCase: 1,
+                            VariableDeclarator: 1,
+                        },
+                    ],
                     '@stylistic/indent-binary-ops': ['error', indent],
                     '@stylistic/lines-around-comment': [
                         'warn',
@@ -289,6 +287,8 @@ export const stylistic = async (
                         '@stylistic/type-annotation-spacing': 'error',
                     }),
                 }),
+
+                ...(typescript && { '@stylistic/indent': 'off' }),
 
                 ...overrides,
             },
