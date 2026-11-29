@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import type { Interop } from '../tools';
 import type { TypedFlatConfigItem } from '../types';
 
-// Shared by `jsx()`, `react()` and `preact()` so the three copies cannot drift apart (internal: not re-exported)
 export const jsxA11yRules = (
     jsxA11yPlugin: Interop<typeof import('eslint-plugin-jsx-a11y')>,
     lessOpinionated: boolean | undefined,

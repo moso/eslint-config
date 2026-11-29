@@ -261,9 +261,6 @@ export const react = async (
                 files: filesTypeAware,
                 ignores: ignoresTypeAware,
                 rules: {
-                    // shortcut: hard-coded delta of `strict-type-checked` / `recommended-type-checked` over the presets
-                    // `moso/react/rules` spreads; re-spreading the full preset here undid earlier offs and user overrides.
-                    // Re-check on @eslint-react bumps.
                     '@eslint-react/no-leaked-conditional-rendering': 'error',
                     ...(!lessOpinionated && { '@eslint-react/no-unused-props': 'warn' }),
 
