@@ -210,7 +210,6 @@ export async function moso(
 
     const modeOptions: ProjectMode = options.mode ?? 'none';
 
-    // An explicit setting (`true` or an object) wins over `lessOpinionated`, like `e18e` and `functional`
     const perfectionistOptions = options.perfectionist === undefined
         ? options.lessOpinionated !== true
         : options.perfectionist !== false;
@@ -259,7 +258,6 @@ export async function moso(
         parserOptions: {
             tsconfigRootDir: projectRootOptions,
             ...parserOptions,
-            // `false` turns every config's type-aware layer off (`isTypeAware` checks it)
             projectService: projectRootOptions !== undefined && parserOptions?.projectService !== false && disableTypeAwareRules !== true && (
                 useDefaultDefaultProject === false
                     ? projectServiceUserConfig
@@ -463,7 +461,6 @@ export async function moso(
         );
     }
 
-    // `jsx.overridesA11y` also applies to the a11y rules React and Preact add for their files
     const jsxOverridesA11y = resolveSubOptions(options, 'jsx').overridesA11y;
 
     if (jsxOptions !== false) {
@@ -606,7 +603,7 @@ export async function moso(
                 version: resolvedTailwind.version ?? 4,
             }
             : {
-                config: resolvedTailwind.config, // undefined lets the plugin find the config itself
+                config: resolvedTailwind.config,
                 entryPoint: undefined,
                 version: resolvedTailwind.version ?? 3,
             };
