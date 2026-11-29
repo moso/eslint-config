@@ -4,7 +4,9 @@ Detect and stop trojan source attacks.
 
 ## Rule Details
 
-Unicode bidirectional (bidi) control characters (`U+061C`, `U+202A`–`U+202E`, `U+2066`–`U+2069`) can visually reorder source code so that what a reviewer reads differs from what the compiler executes - the "Trojan Source" attack (CVE-2021-42574). This rule scans every token and comment for bidi control characters and reports them. The fixer rewrites the characters as visible escape sequences (`\u202E`), HTML entities in JSX text, and adds the `u` flag when fixing regex literals.
+Unicode bidirectional (bidi) control characters (`U+061C`, `U+202A`–`U+202E`, `U+2066`–`U+2069`) can visually reorder source code so that what a reviewer reads differs from what the compiler executes - the "Trojan Source" attack (CVE-2021-42574). This rule scans every token and comment for bidi control characters and reports them. The fixer rewrites the characters as visible escape sequences (`\u202E`), and HTML entities in JSX text. Regex literals keep their flags. Templates passed to a tag (`` String.raw`...` ``) are reported but not fixed: the tag reads the raw text, so an escape sequence would change the value it receives.
+
+This rule owns exactly these characters; `@moso/no-invisible-characters` covers every other invisible character (including the bidi marks U+200E/U+200F and U+2060-U+2065, U+206A-U+206F), so each character is reported by one rule only.
 
 ## Examples
 

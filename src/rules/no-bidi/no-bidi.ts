@@ -32,7 +32,7 @@ const ruleNoBidi: createRuleType = createRule({
             node,
             data: { kind, text: escape(node.value, BIDI_PATTERN_GLOBAL) },
             messageId: 'noBidi',
-            fix: getFixer(node, BIDI_PATTERN_GLOBAL),
+            fix: getFixer(node, BIDI_PATTERN_GLOBAL, context.sourceCode),
         });
     }),
 });

@@ -8,6 +8,7 @@ import type {
     RuleContext,
     RuleMetaData,
     RuleRecommendation,
+    SourceCode,
 } from '@typescript-eslint/utils/ts-eslint';
 
 /**
@@ -40,21 +41,11 @@ type RuleMeta = {
  */
 export const createRule: ReturnType<typeof ESLintUtils.RuleCreator<RuleMeta>> = ESLintUtils.RuleCreator<RuleMeta>((name) => name);
 
-/**
- * Walk up the AST from `node` and return the nearest ancestor
- * (or the node itself) matching a node type.
- * Basically the AST equivalent of `Element#closest`.
- */
-const closest = (
-    node: TSESTree.Node | null | undefined,
-    type: TSESTree.Node['type'],
-): TSESTree.Node | undefined => {
-    const findClosest = (current: TSESTree.Node | null | undefined): TSESTree.Node | undefined => {
-        if (!current) return undefined;
-        return current.type === type ? current : findClosest(current.parent);
-    };
-
-    return findClosest(node);
+const escapeTail = (match: string): string => {
+    const point = match.codePointAt(0);
+    return (typeof point === 'number' && point > 65_535)
+        ? `u{${(point).toString(16).padStart(4, '0').toUpperCase()}}`
+        : `u${(point)?.toString(16).padStart(4, '0').toUpperCase()}`;
 };
 
 /**
@@ -66,25 +57,37 @@ const closest = (
  * @param pattern - Which characters to escape; pass a `/g` regex to escape all occurrences.
  * @returns The text with matched characters replaced by their escape sequences.
  */
-export const escape = (input: string, pattern: RegExp): string => input.replace(pattern, (match) => {
-    const point = match.codePointAt(0);
-    return (typeof point === 'number' && point > 65_535)
-        ? `\\u{${(point).toString(16).padStart(4, '0').toUpperCase()}}`
-        : `\\u${(point)?.toString(16).padStart(4, '0').toUpperCase()}`;
+export const escape = (input: string, pattern: RegExp): string => input.replace(pattern, (match) => `\\${escapeTail(match)}`);
+
+const escapeSource = (input: string, pattern: RegExp): string => input.replace(pattern, (match, ...rest: ReadonlyArray<unknown>) => {
+    const before = input.slice(0, rest.findLast((argument): argument is number => typeof argument === 'number'));
+    const isEscaped = (before.length - before.replace(/\\+$/u, '').length) % 2 === 1;
+    return isEscaped ? escapeTail(match) : `\\${escapeTail(match)}`;
 });
+
+const astralPattern = /[\u{10000}-\u{10FFFF}]/u;
+
+const isTaggedQuasi = (token: TSESTree.Token, sourceCode: Readonly<SourceCode>): boolean => {
+    const template = sourceCode.getNodeByRangeIndex(token.range[0])?.parent;
+    return template?.parent?.type === AST_NODE_TYPES.TaggedTemplateExpression && template.parent.quasi === template;
+};
 
 /**
  * Fixer that rewrites `pattern` matches inside a token to a safe,
  * escaped form dispatched on token type:
  * - HTML entities for JSXText
- * - A rebuilt regex with the `u` flag for RegularExpression
+ * - Unicode escapes for RegularExpression, keeping its flags
  * - Unicode escapes for String/Template tokens
  *
+ * No fix where escaping would change the runtime value: the quasi of a tagged
+ * template (tags read `.raw`), or an astral character in a regex without `u`/`v`.
+ *
  * @param token - The offending token to rewrite.
- * @param pattern - Which characters to escape; pass a `/g` regex to fix all occurrences.
- * @returns A fix function, or `undefined` for token types that cannot be fixed safely.
+ * @param pattern - Which characters to escape; must be a `/g` regex.
+ * @param sourceCode - The source code the token belongs to.
+ * @returns A fix function, or `undefined` for tokens that cannot be fixed safely.
  */
-export const getFixer = (token: TSESTree.Token, pattern: RegExp): ReportFixFunction | undefined => {
+export const getFixer = (token: TSESTree.Token, pattern: RegExp, sourceCode: Readonly<SourceCode>): ReportFixFunction | undefined => {
     switch (token.type) {
         case AST_TOKEN_TYPES.JSXText: {
             return (fixer) => {
@@ -97,23 +100,21 @@ export const getFixer = (token: TSESTree.Token, pattern: RegExp): ReportFixFunct
             };
         }
         case AST_TOKEN_TYPES.RegularExpression: {
-            return (fixer) => {
-                const mut_flags = new Set(token.regex.flags);
-                if (!mut_flags.has('v')) mut_flags.add('u');
-                try {
-                    const re = new RegExp(escape(token.regex.pattern, pattern), [...mut_flags].join(''));
-                    return fixer.replaceText(token, re.toString());
-                } catch {
-                    return null;
-                }
-            };
+            const { flags, pattern: source } = token.regex;
+            // Adding `u` would change what `.`, `[^…]` and `i` match, and without it `\u{…}` is no escape
+            // eslint-disable-next-line baseline-js/use-baseline -- engines.node (>= 22) ships iterator helpers, which unicorn/prefer-iterator-helpers requires
+            return (!(/[uv]/u).test(flags) && source.matchAll(pattern).some(([match]) => astralPattern.test(match)))
+                ? undefined
+                : (fixer) => fixer.replaceText(token, `/${escapeSource(source, pattern)}/${flags}`);
         }
         case AST_TOKEN_TYPES.String:
         case AST_TOKEN_TYPES.Template: {
+            if (token.type === AST_TOKEN_TYPES.Template && isTaggedQuasi(token, sourceCode)) return undefined;
+
             return (fixer) => {
                 const prefix = token.value.slice(0, 1);
                 const suffix = token.value.slice(-1);
-                const modified = escape(token.value.slice(1, -1), pattern);
+                const modified = escapeSource(token.value.slice(1, -1), pattern);
                 return fixer.replaceText(token, `${prefix}${modified}${suffix}`);
             };
         }
@@ -121,21 +122,6 @@ export const getFixer = (token: TSESTree.Token, pattern: RegExp): ReportFixFunct
             return undefined;
         }
     }
-};
-
-/**
- * Resolve the expression a `return` should carry when inlining a variable.
- *
- * Unwraps `await` (the classic no-return-await optimization - `return promise`
- * flattens identically for the caller) except inside `try` blocks,
- * where the `await` is needed for `catch` to observe rejections.
- *
- * @param node - The variable initializer being inlined.
- * @returns `node.argument` for safe-to-unwrap awaits, otherwise `node` itself.
- */
-export const getReturnExpression = (node: TSESTree.Node): TSESTree.Node => {
-    if (node.type !== AST_NODE_TYPES.AwaitExpression) return node;
-    return closest(node, AST_NODE_TYPES.TryStatement) ? node : node.argument;
 };
 
 /**
@@ -199,10 +185,13 @@ export const isSameIdentifier = (a: TSESTree.Node | null | undefined, b: TSESTre
 /**
  * Whether `node` is an identity function: a single-parameter function that
  * returns its own parameter unchanged, in either expression form (`(x) => x`)
- * or block form (`(x) => { return x }`).
+ * or block form (`(x) => { return x }`). Async and generator functions never
+ * qualify: they return a promise or an iterator, not the parameter.
  */
 export const isIdentifierFunction = (node?: TSESTree.Node): boolean => (
     isFunctionLike(node) &&
+    !node.async &&
+    !node.generator &&
     node.params.length === 1 &&
     node.params[0].type === AST_NODE_TYPES.Identifier &&
     (
