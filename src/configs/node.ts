@@ -72,23 +72,18 @@ export const node = async (
                     ...globals.node,
                 },
             },
-            settings: {
-                node: {
-                    version: '^22.22.3 || >=24',
-                },
-            },
             rules: {
                 ...(assert.ok(!Array.isArray(nodePlugin.configs['flat/recommended'])),
                 renameNodeRules(nodePlugin.configs['flat/recommended'].rules ?? {}, 'n', 'node')),
 
                 'node/no-unpublished-import': 'warn',
+                'node/no-unsupported-features/node-builtins': ['error', { allowUnflagged: true }],
                 'node/prefer-global/process': options.hasReact ? 'off' : ['error', 'never'],
                 'node/prefer-global/text-decoder': ['error', 'never'],
                 'node/prefer-global/text-encoder': ['error', 'never'],
                 'node/prefer-global/url-search-params': ['error', 'always'],
 
                 ...(!lessOpinionated && {
-                    'node/no-top-level-await': 'off', // `@moso/no-top-level-await` will take care of this
 
                     'node/callback-return': 'error',
                     'node/handle-callback-err': ['error', '^(err|error)$'],
