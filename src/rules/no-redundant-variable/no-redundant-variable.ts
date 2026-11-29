@@ -3,7 +3,6 @@ import { isIdentifier } from '@typescript-eslint/utils/ast-utils';
 
 import {
     createRule,
-    getReturnExpression,
     isSameIdentifier,
     wrap,
 } from '../utils';
@@ -29,13 +28,10 @@ const isRedundantVariableFixer = (
     init: TSESTree.Expression,
     exit: TSESTree.ReturnStatement & { argument: TSESTree.Identifier },
 ): ReportFixFunction => (fixer) => {
-    const replaced = getReturnExpression(init);
-    const modified = wrap(source.getText(replaced), (input) => {
-        if (!id.typeAnnotation) return input;
-
-        const annotation = source.getText(id.typeAnnotation.typeAnnotation);
-        return `(${input}) as ${replaced === init ? annotation : `Promise<${annotation}>`}`;
-    });
+    // init moves verbatim: dropping `await` changes timing (`await using` disposal, `finally`).
+    const modified = wrap(source.getText(init), (input) => (
+        id.typeAnnotation ? `(${input}) as ${source.getText(id.typeAnnotation.typeAnnotation)}` : input
+    ));
 
     return [fixer.remove(variable), fixer.replaceText(exit.argument, modified)];
 };
@@ -44,12 +40,13 @@ const isReturnStatement = (node: TSESTree.Node): node is TSESTree.ReturnStatemen
     node.type === AST_NODE_TYPES.ReturnStatement && isIdentifier(node.argument)
 );
 
-const isSelfReferencing = (
+// Any other reference (inside init, a closure declared earlier, a hoisted function) would dangle after inlining.
+const isOnlyReturned = (
     source: Readonly<SourceCode>,
-    variable: TSESTree.VariableDeclaration,
-    init: TSESTree.Expression,
-): boolean => source.getDeclaredVariables(variable).some(({ references }) =>
-    references.some(({ identifier }) => identifier.range[0] >= init.range[0] && identifier.range[1] <= init.range[1]));
+    declarator: TSESTree.VariableDeclarator,
+    exit: TSESTree.ReturnStatement & { argument: TSESTree.Identifier },
+): boolean => source.getDeclaredVariables(declarator).every(({ references }) =>
+    references.every(({ identifier }) => identifier === declarator.id || identifier === exit.argument));
 
 const ruleNoRedundantVariables: createRuleType = createRule({
     name: 'no-redundant-variable',
@@ -77,9 +74,10 @@ const ruleNoRedundantVariables: createRuleType = createRule({
                 }
 
                 if (isRedundantVariable(mut_previous, statement)) {
-                    const { id, init } = mut_previous.declarations[0];
+                    const [declarator] = mut_previous.declarations;
+                    const { id, init } = declarator;
 
-                    if (init && !isSelfReferencing(context.sourceCode, mut_previous, init)) {
+                    if (init && isOnlyReturned(context.sourceCode, declarator, statement)) {
                         context.report({
                             node: statement,
                             messageId: 'noRedundantVar',
