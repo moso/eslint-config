@@ -122,16 +122,6 @@ export type CoreOptions = {
      * What are we linting?
      */
     mode?: ProjectMode;
-
-    /**
-     * Root of the project directory.
-     *
-     * @deprecated Move this inside the `typescript` options instead. It only serves type-aware linting, which implies TypeScript.
-     * `typescript.projectRoot` takes precedence when both are set.
-     *
-     * @example 'import.meta.dirname'
-     */
-    projectRoot?: OptionsProjectRoot['projectRoot'];
 };
 
 export type FrameworkOptions = {
