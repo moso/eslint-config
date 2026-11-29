@@ -102,7 +102,9 @@ const largest = sizes.length === 0 ? 0 : Math.max(...sizes);
 Two of the guards are heuristics, because the rule reads syntax only:
 
 - `guard-array-index` decides whether a computed property is an index by its shape: arithmetic, a `Math.*` call, or a name like `i`, `idx`, `index` or anything ending in `Index`/`Idx`. Without type information `record[key]` and `array[i]` are the same syntax, so this both misses real indexes held in differently-named variables and flags map lookups whose key happens to be named `index`.
-- `write-explicit-condition` only sees the literal `value || <number>` form. A fallback that goes through a variable or a function call reads as ordinary logic and is not reported.
+- `write-explicit-condition` only sees the literal `value || <number>` form. A fallback that goes through a variable or a function call reads as ordinary logic and is not reported. `value || 0` is never reported: replacing `0` with `0` loses nothing, and it also turns `NaN` into `0`, which the suggested rewrite would not.
+
+Divisors built only from numeric literals (`ms / (1000 * 60)`, `bytes / (1024 * 1024)`, `ms / (1000 / 60)`) are constants the reader can see, so neither `guard-derived-value` nor `use-direct-operands` reports them.
 
 `guard-array-index` and `encode-input-rule` are off by default for exactly that reason - opt in per-project by listing all six guards once the naming conventions line up. `checkParseResult` also flags `Math.max(0, ...sizes)`, where the seed argument does in fact dominate an empty spread; that is intentional strictness, since the rule cannot prove the seed is reached.
 

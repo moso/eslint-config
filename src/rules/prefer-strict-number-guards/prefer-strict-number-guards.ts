@@ -82,6 +82,23 @@ const isMathCall = (node: TSESTree.CallExpression, methods?: ReadonlyArray<strin
     );
 };
 
+const isNumericConstant = (node: TSESTree.Node): boolean => {
+    switch (node.type) {
+        case AST_NODE_TYPES.BinaryExpression: {
+            return arithmeticOperators.has(node.operator) && isNumericConstant(node.left) && isNumericConstant(node.right);
+        }
+        case AST_NODE_TYPES.Literal: {
+            return typeof node.value === 'number';
+        }
+        case AST_NODE_TYPES.UnaryExpression: {
+            return node.operator === '-' && isNumericConstant(node.argument);
+        }
+        default: {
+            return false;
+        }
+    }
+};
+
 const isWriteTarget = (node: TSESTree.MemberExpression): boolean => {
     const { parent } = node;
     return (parent.type === AST_NODE_TYPES.AssignmentExpression && parent.left === node) ||
@@ -196,6 +213,8 @@ const rulePreferStrictNumberGuards: createRuleType = createRule({
                 const divisor = node.right;
 
                 if (divisor.type === AST_NODE_TYPES.BinaryExpression && arithmeticOperators.has(divisor.operator)) {
+                    if (isNumericConstant(divisor)) return;
+
                     const nested = divisor.operator === '/';
                     const guard: Guard = nested ? 'use-direct-operands' : 'guard-derived-value';
                     if (!enabled.has(guard)) return;
@@ -238,7 +257,7 @@ const rulePreferStrictNumberGuards: createRuleType = createRule({
             'FunctionExpression:exit': exitFunction,
 
             'LogicalExpression': (node: TSESTree.LogicalExpression) => {
-                if (!enabled.has('write-explicit-condition') || (node.operator !== '||') || (node.right.type !== AST_NODE_TYPES.Literal) || (typeof node.right.value !== 'number')) return;
+                if (!enabled.has('write-explicit-condition') || (node.operator !== '||') || (node.right.type !== AST_NODE_TYPES.Literal) || (typeof node.right.value !== 'number') || (node.right.value === 0)) return;
 
                 context.report({
                     node,
