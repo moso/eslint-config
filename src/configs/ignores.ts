@@ -1,6 +1,5 @@
 import { GLOB_EXCLUDE, GLOB_TS, GLOB_TSX } from '../globs';
 import { loadPackages } from '../tools';
-import { globalIgnores } from '../utils';
 
 import type { OptionsIgnores, TypedFlatConfigItem } from '../types';
 
@@ -21,7 +20,7 @@ export const ignores = async (options: Readonly<OptionsIgnores>): Promise<TypedF
 
     if (ignoreTypeScript) mut_ignores.push(GLOB_TS, GLOB_TSX);
 
-    mut_configs.push(globalIgnores(mut_ignores, 'moso/ignores/globals'));
+    mut_configs.push({ name: 'moso/ignores/globals', ignores: mut_ignores });
 
     if (gitignore !== false) {
         mut_configs.push(
@@ -32,7 +31,7 @@ export const ignores = async (options: Readonly<OptionsIgnores>): Promise<TypedF
                     ? { files: [gitignore] }
                     : typeof gitignore === 'object'
                         ? gitignore
-                        : { files: ['.gitignore'] }),
+                        : {}),
             }),
         );
     }
