@@ -165,7 +165,6 @@ export const typescript = async (
                     jsxPragma: undefined,
                     sourceType: 'module',
                     ...parserOptions,
-                    // Type information only where type-aware rules run; `rules-type-aware` turns it back on there
                     projectService: false,
                 },
             },
@@ -405,7 +404,7 @@ export const typescript = async (
             ? [{
                 name: 'moso/typescript/erasable-syntax',
                 files: [GLOB_SCRIPT],
-                ignores: [GLOB_DTS], // declaration files are type-only, so `declare enum` there is erasable
+                ignores: [GLOB_DTS],
                 plugins: {
                     'erasable-syntax-only': memoize(erasableSyntaxPlugin, 'eslint-plugin-erasable-syntax-only'),
                 },

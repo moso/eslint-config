@@ -97,7 +97,7 @@ export const disables = async (functionalEnabled = false): Promise<TypedFlatConf
 
                 '@stylistic/quote-props': 'off',
 
-                '@typescript-eslint/consistent-type-definitions': 'off', // declaration merging (e.g. `interface ImportMetaEnv`) needs `interface`
+                '@typescript-eslint/consistent-type-definitions': 'off',
 
                 'import-lite/no-duplicates': 'off',
 

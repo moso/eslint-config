@@ -70,7 +70,6 @@ export const functional = async (
         'functional/readonly-type': stylisticEnabled ? 'error' : 'off',
     } as const satisfies TypedFlatConfigItem['rules'];
 
-    // Naming-based immutability levels with autofixes; libraries keep their public types flexible
     const typeDeclarationRules = mode === 'library'
         ? {}
         : {
