@@ -152,4 +152,40 @@ describe('loadPackages', () => {
         expect(mocks.confirm).not.toHaveBeenCalled();
         expect(mocks.installPackage).not.toHaveBeenCalled();
     });
+
+    it('prompts and installs once for concurrent calls missing the same package', async () => {
+        vi.stubEnv('CI', '');
+        setTTY();
+
+        let mut_installed = false;
+        mocks.isPackageExists.mockImplementation(() => mut_installed);
+        mocks.confirm.mockResolvedValue(true);
+        mocks.installPackage.mockImplementationOnce(() => {
+            mut_installed = true;
+        });
+
+        await Promise.all([
+            loadPackages(['eslint-plugin-jsx-a11y']),
+            loadPackages(['eslint-plugin-jsx-a11y']),
+        ]);
+
+        expect(mocks.confirm).toHaveBeenCalledOnce();
+        expect(mocks.installPackage)
+        .toHaveBeenCalledExactlyOnceWith(
+            ['eslint-plugin-jsx-a11y'],
+            { dev: true },
+        );
+    });
+
+    it('keeps serving later calls after an install fails', async () => {
+        vi.stubEnv('CI', '');
+        setTTY();
+        mocks.isPackageExists.mockReturnValue(false);
+        mocks.confirm.mockResolvedValue(true);
+        mocks.installPackage.mockRejectedValueOnce(new Error('install failed'));
+
+        await expect(loadPackages(['eslint-plugin-astro'])).rejects.toThrow('install failed');
+        await expect(loadPackages(['eslint-plugin-astro'])).resolves.toHaveLength(1);
+        expect(mocks.installPackage).toHaveBeenCalledTimes(2);
+    });
 });
