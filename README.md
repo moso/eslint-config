@@ -548,10 +548,12 @@ export default moso({
     yaml: false,
 
     // Replaces .eslintignore (no longer supported)
-    ignores: [
-        '**/dist',
-        '**/node_modules',
-    ],
+    ignores: {
+        userIgnores: [
+            '**/dist',
+            '**/node_modules',
+        ],
+    },
 });
 ```
 
@@ -588,25 +590,32 @@ export default moso(
 
 ### Advanced Composition
 
-The config returns a `FlatConfigComposer` object from [`eslint-flat-config-utils`](https://github.com/antfu/eslint-flat-config-utils#composer), enabling chainable methods:
+`moso(options, ...userConfigs)` returns a `Promise<Linter.Config[]>`: a plain flat config array, not a chainable object. Extra configs (items, arrays, or promises of either) are appended after the generated ones, and since later items win, that is how you change or turn off rules anywhere, including those of a named config like `moso/javascript/rules`.
+
+To place configs *before* the generated ones (so the generated rules win over them), flatten everything in order with `combine`, which takes the same mix of items, arrays, and promises:
 
 ```ts
 // eslint.config.*
-import moso from '@moso/eslint-config';
+import moso, { combine } from '@moso/eslint-config';
+import otherConfig from 'some-shareable-config';
 
-export default moso()
-    .prepend({
-        // Configs before the main config
-    })
-    .override('moso/javascript/rules', {
-        rules: {
-            'no-var': 'off',
+export default combine(
+    // Before the generated configs: its conflicting rules lose
+    otherConfig,
+    moso(
+        {
+            // moso config options
         },
-    })
-    .removeRules(
-        'no-console',
-        'no-debugger',
-    );
+        {
+            // After the generated configs: no `files`, so it applies to every file
+            rules: {
+                'no-console': 'off',
+                'no-debugger': 'off',
+                'no-var': 'off',
+            },
+        },
+    ),
+);
 ```
 
 <details>
@@ -1028,7 +1037,7 @@ export default moso({
 ```
 
 > [!NOTE]
-> The above will also disable `functional` and `perfectionist` completely. If you want to keep these enabled, you'll have to re-enable them explicitly, as demonstrated below
+> The above will also disable `e18e`, `functional`, and `perfectionist` completely. An explicit setting for any of them (`true`, an object, or for `functional` an enforcement level) wins over `lessOpinionated` and re-enables it, as demonstrated below
 
 ```ts
 {
@@ -1043,7 +1052,8 @@ export default moso({
         functionalEnforcement: 'recommended',
     },
 
-    // Re-enable `perfectionist`
+    // Re-enable `e18e` and `perfectionist` - `true`, or an object such as `{ overrides }`
+    e18e: true,
     perfectionist: true,
 }
 ```
