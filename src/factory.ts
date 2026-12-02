@@ -585,6 +585,7 @@ export async function moso(
             vue({
                 ...typescriptConfigOptions,
                 files: [GLOB_VUE],
+                lessOpinionated: options.lessOpinionated,
                 overrides: getOverrides(options, 'vue'),
                 sfcBlocks: true,
                 stylistic: stylisticOptions,
