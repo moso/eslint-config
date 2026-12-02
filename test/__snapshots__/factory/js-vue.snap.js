@@ -1572,6 +1572,7 @@
       "vue/space-infix-ops",
       "vue/space-unary-ops",
       "vue/template-curly-spacing",
+      "vue/no-deprecated-html-elements",
     ],
   },
   {

@@ -1690,6 +1690,7 @@
       "vue/object-shorthand",
       "vue/prefer-separate-static-class",
       "vue/prefer-template",
+      "vue/no-deprecated-html-elements",
     ],
   },
   {

@@ -2411,6 +2411,7 @@
       "vue/space-infix-ops",
       "vue/space-unary-ops",
       "vue/template-curly-spacing",
+      "vue/no-deprecated-html-elements",
       "vuejs-accessibility/alt-text",
       "vuejs-accessibility/anchor-has-content",
       "vuejs-accessibility/aria-props",
