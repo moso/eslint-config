@@ -4,6 +4,7 @@ import { isPackageExists } from 'local-pkg';
 
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
+import { jsxA11yRules } from './jsx-a11y-rules';
 
 import type {
     OptionsFiles,
@@ -101,7 +102,7 @@ export const react = async (
                 'react-hooks': memoize(reactHooksPlugin, 'eslint-plugin-react-hooks'),
                 'react-refresh': memoize(reactRefreshPlugin, 'eslint-plugin-react-refresh'),
                 'react-you-might-not-need-an-effect': memoize(reactYouMightNotNeedAnEffect, 'eslint-plugin-react-you-might-not-need-an-effect'),
-                ...jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') },
+                ...(jsxA11yPlugin && { 'jsx-a11y': memoize(jsxA11yPlugin, 'eslint-plugin-jsx-a11y') }),
             },
         },
         {
@@ -154,6 +155,8 @@ export const react = async (
                             '@stylistic/jsx-first-prop-new-line': ['error', 'multiline-multiprop'],
                             '@stylistic/jsx-pascal-case': ['error', { allowAllCaps: true, ignore: [] }],
                             '@stylistic/jsx-self-closing-comp': 'error',
+                            '@stylistic/jsx-shorthand-boolean': 'error',
+                            '@stylistic/jsx-shorthand-fragment': 'error',
                             '@stylistic/jsx-tag-spacing': [
                                 'error',
                                 {
@@ -175,10 +178,12 @@ export const react = async (
                                     return: 'parens-new-line',
                                 },
                             ],
-                            '@stylistic/no-multi-spaces': 'error',
+                            '@stylistic/no-multi-spaces': ['error', { exceptions: { ImportAttribute: true, Property: true } }],
                         }),
                     }
                 ),
+
+                '@eslint-react/set-state-in-effect': 'off', // handled by eslint-plugin-react-you-might-not-need-an-effect
 
                 // Recommended rules from eslint-plugin-react-hooks, manually migrated
                 // @see https://react.dev/reference/eslint-plugin-react-hooks
@@ -234,48 +239,7 @@ export const react = async (
                 ],
 
                 ...(jsxA11yPlugin && {
-                    // Minimal rules, inspired by SukkaW
-                    // @see https://github.com/SukkaW/eslint-config-sukka/tree/master/packages/eslint-plugin-react-jsx-a11y
-                    'jsx-a11y/alt-text': ['warn', { elements: ['img'], img: ['Image'] }],
-                    'jsx-a11y/aria-props': 'warn',
-                    'jsx-a11y/aria-proptypes': 'warn',
-                    'jsx-a11y/aria-role': 'warn',
-                    'jsx-a11y/aria-unsupported-elements': 'warn',
-                    'jsx-a11y/iframe-has-title': 'warn',
-                    'jsx-a11y/no-access-key': 'warn',
-                    'jsx-a11y/no-static-element-interactions': 'warn',
-                    'jsx-a11y/role-has-required-aria-props': 'warn',
-                    'jsx-a11y/role-supports-aria-props': 'warn',
-                    'jsx-a11y/tabindex-no-positive': 'warn',
-
-                    // Opinionated additions
-                    'jsx-a11y/anchor-ambiguous-text': 'off',
-                    'jsx-a11y/interactive-supports-focus': [
-                        'error',
-                        {
-                            tabbable: [
-                                'button',
-                                'checkbox',
-                                'link',
-                                'progressbar',
-                                'searchbox',
-                                'slider',
-                                'spinbutton',
-                                'switch',
-                                'textbox',
-                            ],
-                        },
-                    ],
-                    'jsx-a11y/label-has-for': 'off',
-                    'jsx-a11y/no-noninteractive-element-interactions': [
-                        'error',
-                        {
-                            body: ['onError', 'onLoad'],
-                            iframe: ['onError', 'onLoad'],
-                            img: ['onError', 'onLoad'],
-                        },
-                    ],
-
+                    ...jsxA11yRules(jsxA11yPlugin, lessOpinionated),
                     ...overridesA11y,
                 }),
 
@@ -297,18 +261,8 @@ export const react = async (
                 files: filesTypeAware,
                 ignores: ignoresTypeAware,
                 rules: {
-                    ...(lessOpinionated
-                        ? {
-                            ...(assert.ok(!Array.isArray(reactPlugin.configs['recommended-type-checked'])),
-                            reactPlugin.configs['recommended-type-checked'].rules),
-                        }
-                        : {
-                            ...(assert.ok(!Array.isArray(reactPlugin.configs['strict-type-checked'])),
-                            reactPlugin.configs['strict-type-checked'].rules),
-
-                            '@eslint-react/no-leaked-conditional-rendering': 'error',
-                        }
-                    ),
+                    '@eslint-react/no-leaked-conditional-rendering': 'error',
+                    ...(!lessOpinionated && { '@eslint-react/no-unused-props': 'warn' }),
 
                     'react-hooks/exhaustive-deps': [
                         'error',

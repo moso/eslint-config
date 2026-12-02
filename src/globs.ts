@@ -1,5 +1,6 @@
 export const GLOB_SRC_EXT = '?([cm])[jt]s?(x)';
 export const GLOB_SRC = '**/*.?([cm])[jt]s?(x)';
+export const GLOB_SCRIPT = '**/*.{?([cm])[jt]s?(x),astro,svelte,vue}';
 
 export const GLOB_JS = '**/*.?([cm])js';
 export const GLOB_JSX = '**/*.?([cm])jsx';
@@ -43,8 +44,8 @@ export const GLOB_TESTS: string[] = [
     `**/?(.)*.benchmark.${GLOB_SRC_EXT}`,
 ];
 
-export const GLOB_NODE_MODULES = '**/node_modules' as const;
-export const GLOB_DIST = '**/dist' as const;
+export const GLOB_NODE_MODULES = '**/node_modules';
+export const GLOB_DIST = '**/dist';
 export const GLOB_LOCKFILE: string[] = [
     '**/package-lock.json',
     '**/bun.lock?(b)',

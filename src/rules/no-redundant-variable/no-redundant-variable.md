@@ -4,7 +4,9 @@ Disallow redundant variables.
 
 ## Rule Details
 
-A variable declared only to be returned on the next line adds a name without adding meaning. This rule reports the pattern and inlines the initializer into the `return`. The fixer is `await`-aware: outside `try` blocks it unwraps `await` (the no-return-await optimization - returned promises flatten identically for the caller) and preserves type annotations as an `as` cast; inside `try` blocks it keeps `return await` so `catch` still observes rejections.
+A variable declared only to be returned on the next line adds a name without adding meaning. This rule reports the pattern and inlines the initializer into the `return`, keeping it exactly as written (including `await`) and preserving type annotations as an `as` cast. Whether to drop a redundant `return await` is left to `@typescript-eslint/return-await`, which knows about `try` blocks and `using` declarations.
+
+The rule only reports when the `return` is the variable's sole use: a variable that anything else refers to (a closure declared earlier, a function hoisted below, a `typeof` type query) is not redundant, and inlining it would break that reference.
 
 ## Examples
 

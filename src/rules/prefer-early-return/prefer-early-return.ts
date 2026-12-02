@@ -3,7 +3,7 @@ import { AST_NODE_TYPES } from '@typescript-eslint/utils';
 import { createRule, isFunctionLike } from '../utils';
 
 import type { TSESTree } from '@typescript-eslint/utils';
-import type { ReportFixFunction, RuleContext } from '@typescript-eslint/utils/ts-eslint';
+import type { ReportFixFunction, RuleContext, SourceCode } from '@typescript-eslint/utils/ts-eslint';
 
 import type { createRuleType } from '../utils';
 
@@ -15,6 +15,18 @@ const isTriggering = (node: TSESTree.Node, maximumStatements: number): node is T
         (consequent.type === AST_NODE_TYPES.ExpressionStatement && maximumStatements === 0) ||
         (consequent.type === AST_NODE_TYPES.BlockStatement && consequent.body.length > maximumStatements)
     );
+};
+
+const hasHoistingClash = (sourceCode: Readonly<SourceCode>, node: TSESTree.IfStatement): boolean => {
+    const { consequent, test } = node;
+    if (consequent.type !== AST_NODE_TYPES.BlockStatement) return false;
+
+    const functionScope = sourceCode.getScope(node);
+    const isInTest = ({ range }: TSESTree.Node) => range[0] >= test.range[0] && range[1] <= test.range[1];
+
+    return sourceCode.getScope(consequent).variables.some(({ name }) =>
+        functionScope.set.has(name) ||
+        functionScope.through.some(({ identifier }) => identifier.name === name && isInTest(identifier)));
 };
 
 const makeFixer = (
@@ -74,7 +86,7 @@ const rulePreferEarlyReturns: createRuleType = createRule({
             context.report({
                 node: statement,
                 messageId: 'preferEarlyReturn',
-                fix: makeFixer(context, statement),
+                fix: hasHoistingClash(context.sourceCode, statement) ? null : makeFixer(context, statement),
             });
         },
     }),

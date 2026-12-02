@@ -4,13 +4,11 @@ import {
     GLOB_DTS,
     GLOB_JS,
     GLOB_JSX,
+    GLOB_SCRIPT,
     GLOB_SVELTE_MODULE,
-    GLOB_TESTS,
 } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
-
-import type { Linter } from 'eslint';
 
 import type {
     OptionsComponentExts,
@@ -46,12 +44,12 @@ export const typescript = async (
 ): Promise<TypedFlatConfigItem[]> => {
     const {
         componentExts,
-        disableTypeAwareRules,
         erasableOnly,
         files,
         filesTypeAware,
         functionalEnforcement,
         hasSvelte,
+        ignoresTypeAware,
         lessOpinionated,
         mode,
         overrides,
@@ -59,7 +57,7 @@ export const typescript = async (
         parserOptions,
         projectRoot,
         stylistic,
-        unsafe,
+        unsafe = 'warn',
     } = options;
 
     const [tsEslintPlugin, tsEslintParser] = await loadPackages(
@@ -166,8 +164,8 @@ export const typescript = async (
                     extraFileExtensions: componentExts.map((ext) => `.${ext}`),
                     jsxPragma: undefined,
                     sourceType: 'module',
-                    warnOnUnsupportedTypeScriptVersion: true,
-                    ...(parserOptions as Linter.ParserOptions),
+                    ...parserOptions,
+                    projectService: false,
                 },
             },
             plugins: {
@@ -215,8 +213,6 @@ export const typescript = async (
                         tsEslintPlugin.configs?.strict.rules),
 
                         '@moso/no-force-cast-via-top-type': 'error',
-
-                        '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
                     }
                 ),
 
@@ -290,59 +286,6 @@ export const typescript = async (
                 '@typescript-eslint/parameter-properties': 'off',
 
                 ...(functionalEnforcement !== 'none' && mode !== 'library' && {
-                    ...(isTypeAware && {
-                        'functional/no-mixed-types': 'error',
-                        'functional/prefer-property-signatures': 'error',
-                        'functional/readonly-type': 'error',
-                        'functional/type-declaration-immutability': [
-                            'error',
-                            {
-                                rules: [
-                                    {
-                                        identifiers: 'I?Immutable.+',
-                                        immutability: 'Immutable',
-                                        comparator: 'AtLeast',
-                                    },
-                                    {
-                                        identifiers: 'I?ReadonlyDeep.+',
-                                        immutability: 'ReadonlyDeep',
-                                        comparator: 'AtLeast',
-                                    },
-                                    {
-                                        identifiers: 'I?Readonly.+',
-                                        immutability: 'ReadonlyShallow',
-                                        comparator: 'AtLeast',
-                                        fixer: [
-                                            {
-                                                pattern: '^(Array|Map|Set)<(.+)>$',
-                                                replace: 'Readonly$1<$2>',
-                                            },
-                                            {
-                                                pattern: '^(.+)$',
-                                                replace: 'Readonly<$1>',
-                                            },
-                                        ],
-                                    },
-                                    {
-                                        identifiers: 'I?Mutable.+',
-                                        immutability: 'Mutable',
-                                        comparator: 'AtMost',
-                                        fixer: [
-                                            {
-                                                pattern: '^Readonly(Array|Map|Set)<(.+)>$',
-                                                replace: '$1<$2>',
-                                            },
-                                            {
-                                                pattern: '^Readonly<(.+)>$',
-                                                replace: '$1',
-                                            },
-                                        ],
-                                    },
-                                ],
-                            },
-                        ],
-                    }),
-
                     // Matching naming-convention rules
                     '@typescript-eslint/naming-convention': [
                         'error',
@@ -460,6 +403,8 @@ export const typescript = async (
         ...((erasableSyntaxPlugin
             ? [{
                 name: 'moso/typescript/erasable-syntax',
+                files: [GLOB_SCRIPT],
+                ignores: [GLOB_DTS],
                 plugins: {
                     'erasable-syntax-only': memoize(erasableSyntaxPlugin, 'eslint-plugin-erasable-syntax-only'),
                 },
@@ -476,6 +421,7 @@ export const typescript = async (
             ? [{
                 name: 'moso/typescript/rules-type-aware',
                 files: filesTypeAware,
+                ignores: ignoresTypeAware,
                 languageOptions: {
                     parser: tsEslintParser,
                     parserOptions: {
@@ -486,8 +432,7 @@ export const typescript = async (
                         projectService: true,
                         sourceType: 'module',
                         tsconfigRootDir: projectRoot,
-                        warnOnUnsupportedTypeScriptVersion: true,
-                        ...(parserOptions as Linter.ParserOptions),
+                        ...parserOptions,
                     },
                 },
                 rules: {
@@ -538,7 +483,6 @@ export const typescript = async (
                             tsEslintPlugin.configs?.['strict-type-checked-only']?.rules),
 
                             // Strict overrides
-                            '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
                             '@typescript-eslint/no-confusing-void-expression': [
                                 'error',
                                 {
@@ -628,21 +572,10 @@ export const typescript = async (
             }]
             : []) satisfies TypedFlatConfigItem[]
         ),
-        ...((disableTypeAwareRules
-            ? [{
-                name: 'moso/typescript/rules-disable-type-aware',
-                files,
-                ignores: filesTypeAware,
-                rules: {
-                    ...(assert.ok(!Array.isArray(tsEslintPlugin.configs?.['disable-type-checked'])),
-                    tsEslintPlugin.configs?.['disable-type-checked']?.rules),
-                },
-            }]
-            : []) satisfies TypedFlatConfigItem[]
-        ),
         ...((mode === 'application'
             ? [{
                 name: 'moso/typescript/application-mode',
+                files,
                 rules: {
                     '@typescript-eslint/no-empty-object-type': ['error', { allowInterfaces: 'with-single-extends' }],
                 },
@@ -659,27 +592,6 @@ export const typescript = async (
             }]
             : []) satisfies TypedFlatConfigItem[]
         ),
-        {
-            name: 'moso/typescript/dts-overrides',
-            files: [GLOB_DTS],
-            rules: {
-                '@eslint-community/eslint-comments/no-unlimited-disable': 'off',
-                '@stylistic/quote-props': 'off',
-                'no-duplicate-imports': 'off',
-                'no-restricted-syntax': 'off',
-                'unused-imports/no-unused-vars': 'off',
-            },
-        },
-        {
-            name: 'moso/typescript/test-overrides',
-            files: [GLOB_TESTS],
-            rules: {
-                '@typescript-eslint/consistent-type-definitions': 'off',
-                '@typescript-eslint/no-unused-expressions': 'off',
-                '@typescript-eslint/triple-slash-reference': 'off',
-                'no-unused-expressions': 'off',
-            },
-        },
         {
             name: 'moso/typescript/javascript-overrides',
             files: [GLOB_JS, GLOB_JSX],

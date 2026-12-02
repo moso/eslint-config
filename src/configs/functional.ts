@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -67,9 +67,60 @@ export const functional = async (
 
     const commonStylisticRules = {
         'functional/prefer-property-signatures': stylisticEnabled ? 'error' : 'off',
-        'functional/prefer-tacit': stylisticEnabled ? 'warn' : 'off',
         'functional/readonly-type': stylisticEnabled ? 'error' : 'off',
     } as const satisfies TypedFlatConfigItem['rules'];
+
+    const typeDeclarationRules = mode === 'library'
+        ? {}
+        : {
+            'functional/type-declaration-immutability': [
+                'error',
+                {
+                    rules: [
+                        {
+                            identifiers: 'I?Immutable.+',
+                            immutability: 'Immutable',
+                            comparator: 'AtLeast',
+                        },
+                        {
+                            identifiers: 'I?ReadonlyDeep.+',
+                            immutability: 'ReadonlyDeep',
+                            comparator: 'AtLeast',
+                        },
+                        {
+                            identifiers: 'I?Readonly.+',
+                            immutability: 'ReadonlyShallow',
+                            comparator: 'AtLeast',
+                            fixer: [
+                                {
+                                    pattern: '^(Array|Map|Set)<(.+)>$',
+                                    replace: 'Readonly$1<$2>',
+                                },
+                                {
+                                    pattern: '^(.+)$',
+                                    replace: 'Readonly<$1>',
+                                },
+                            ],
+                        },
+                        {
+                            identifiers: 'I?Mutable.+',
+                            immutability: 'Mutable',
+                            comparator: 'AtMost',
+                            fixer: [
+                                {
+                                    pattern: '^Readonly(Array|Map|Set)<(.+)>$',
+                                    replace: '$1<$2>',
+                                },
+                                {
+                                    pattern: '^Readonly<(.+)>$',
+                                    replace: '$1',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        } as const satisfies TypedFlatConfigItem['rules'];
 
     const strictRules = {
         ...(assert.ok(!Array.isArray(functionalPlugin.configs.strict)),
@@ -77,6 +128,7 @@ export const functional = async (
 
         'functional/no-conditional-statements': ['error', { ignoreCodePattern: ['import.meta.vitest'] }],
 
+        ...typeDeclarationRules,
         ...commonStylisticRules,
     } as const satisfies TypedFlatConfigItem['rules'];
 
@@ -122,13 +174,12 @@ export const functional = async (
                 ignoreVoid: true,
             },
         ],
-        'functional/no-loop-statements': 'error',
         'functional/no-return-void': 'off',
-        'functional/no-throw-statements': ['error', { allowToRejectPromises: true }],
 
         '@typescript-eslint/prefer-readonly-parameter-types': 'off',
         'functional/prefer-immutable-types': 'off',
         'functional/type-declaration-immutability': 'off',
+        ...typeDeclarationRules,
 
         ...commonStylisticRules,
     } as const satisfies TypedFlatConfigItem['rules'];
@@ -139,14 +190,13 @@ export const functional = async (
 
         ...commonRules,
 
-        'functional/no-loop-statements': 'error',
         'functional/no-mixed-types': mode === 'library' ? 'off' : 'error',
         'functional/no-return-void': 'off',
-        'functional/no-throw-statements': ['error', { allowToRejectPromises: true }],
 
         '@typescript-eslint/prefer-readonly-parameter-types': 'off',
         'functional/prefer-immutable-types': 'off',
         'functional/type-declaration-immutability': 'off',
+        ...typeDeclarationRules,
 
         ...commonStylisticRules,
     } as const satisfies TypedFlatConfigItem['rules'];
@@ -154,6 +204,7 @@ export const functional = async (
     return [
         {
             name: 'moso/functional',
+            files: [GLOB_SCRIPT],
             settings: {
                 immutability: {
                     overrides: [
@@ -181,18 +232,11 @@ export const functional = async (
         },
         {
             name: 'moso/functional/disable-type-aware',
+            files: [GLOB_SCRIPT],
             ...(isTypeAware && { ignores: filesTypeAware }),
             rules: {
                 ...(assert.ok(!Array.isArray(functionalPlugin.configs.disableTypeChecked)),
                 functionalPlugin.configs.disableTypeChecked.rules),
-
-                'functional/no-let': [
-                    'error',
-                    {
-                        allowInForLoopInit: true,
-                        ignoreIdentifierPattern: ignoreNamePattern,
-                    },
-                ],
             },
         },
     ];

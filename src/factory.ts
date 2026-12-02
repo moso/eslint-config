@@ -67,14 +67,10 @@ import type { Linter } from 'eslint';
 import type {
     Awaitable,
     ConfigNames,
-    OptionsBaseline,
     OptionsConfig,
-    OptionsIgnores,
     OptionsProjectRoot,
     OptionsTailwind,
-    OptionsTypeScript,
     OptionsTypeScriptParserOptions,
-    OptionsTypeScriptWithTypes,
     ProjectMode,
     RequiredOptionsTailwind,
     TypedFlatConfigItem,
@@ -112,12 +108,12 @@ const VuePackages = [
 /**
  * Construct an array of ESLint flat config items.
  *
- * @param {OptionsConfig & TypedFlatConfigItem} [options={}] - Options for generating the ESLint configurations.
- * @param {Awaitable<TypedFlatConfigItem | TypedFlatConfigItem[]>[]} userConfigs - User configurations to be merged with the generated configurations
- * @returns {Promise<TypedFlatConfigItem[]>} - The merged ESLint configurations
+ * @param options - Options for generating the ESLint configurations.
+ * @param userConfigs - User configurations to be merged with the generated configurations.
+ * @returns The merged ESLint configurations.
  */
 export async function moso(
-    options: Omit<TypedFlatConfigItem, 'files' | 'ignores'> & OptionsConfig = {},
+    options: OptionsConfig = {},
     ...userConfigs: ReadonlyArray<Awaitable<Linter.Config[] | TypedFlatConfigItem | TypedFlatConfigItem[]>>
 ): Promise<Linter.Config[]> {
     const {
@@ -131,6 +127,13 @@ export async function moso(
     if ('files' in options)
         throw new Error('[@moso/eslint-config] The first argument should not contain the "files" property as the options are supposed to be global. Place it in the second or later config instead.');
 
+    // Removed in v3.7.0; fail loudly instead of silently dropping type-aware linting
+    if ('projectRoot' in options)
+        throw new Error('[@moso/eslint-config] The top-level `projectRoot` option was removed. Move it inside the `typescript` options instead: `typescript: { projectRoot: import.meta.dirname }`.');
+
+    if (Array.isArray(options.ignores))
+        throw new TypeError('[@moso/eslint-config] The `ignores` option takes an object: `ignores: { userIgnores: [\'**/dist\'] }`.');
+
     const mut_packageExistsCache = new Map<string, boolean>();
     const packageExists = (name: string): boolean => {
         const cached = mut_packageExistsCache.get(name);
@@ -141,7 +144,6 @@ export async function moso(
         return found;
     };
 
-    // eslint-disable-next-line functional/prefer-tacit -- the tacit form trips unicorn/no-array-callback-reference and keeps `.some`'s index/array arguments away from the unary cache
     const anyPackageExists = (names: ReadonlyArray<string>): boolean => names.some((x) => packageExists(x));
 
     // TypeScript 7.0 does not ship with a programmatic API.
@@ -176,7 +178,7 @@ export async function moso(
         typeof options.baseline === 'object'
             ? options.baseline
             : (typeof options.baseline === 'string' || typeof options.baseline === 'number')
-                ? { baseline: options.baseline as OptionsBaseline['baseline'] }
+                ? { baseline: options.baseline }
                 : {}
     );
 
@@ -206,17 +208,11 @@ export async function moso(
         Boolean(svelteOptions) ||
         Boolean(vueOptions);
 
-    const ignoreOptions: OptionsIgnores = typeof options.ignores === 'object'
-        ? options.ignores
-        : {};
+    const modeOptions: ProjectMode = options.mode ?? 'none';
 
-    const modeOptions: ProjectMode = typeof options.mode === 'string'
-        ? options.mode
-        : 'none';
-
-    const perfectionistOptions = typeof options.perfectionist === 'boolean'
-        ? options.perfectionist
-        : options.lessOpinionated !== true;
+    const perfectionistOptions = options.perfectionist === undefined
+        ? options.lessOpinionated !== true
+        : options.perfectionist !== false;
 
     const securityOptions = typeof options.security === 'string'
         ? options.security
@@ -233,6 +229,7 @@ export async function moso(
     };
 
     const {
+        disableTypeAwareRules,
         filesTypeAware,
         ignoresTypeAware,
         parserOptions,
@@ -240,20 +237,11 @@ export async function moso(
         unsafe: typescriptUnsafe = 'warn',
         useDefaultDefaultProject,
         ...typescriptSubOptions
-    } = resolveSubOptions(options, 'typescript') as
-        OptionsTypeScript & OptionsTypeScriptParserOptions & OptionsTypeScriptWithTypes;
-
-    // eslint-disable-next-line @typescript-eslint/no-deprecated -- compat shim for the deprecated top-level option
-    const deprecatedProjectRoot = options.projectRoot;
-
-    if (deprecatedProjectRoot !== undefined)
-        console.warn('[@moso/eslint-config] The top-level `projectRoot` option is deprecated. Move it inside the `typescript` options instead: `typescript: { projectRoot: import.meta.dirname }`.');
+    } = resolveSubOptions(options, 'typescript');
 
     const projectRootOptions: OptionsProjectRoot['projectRoot'] = typeof typescriptProjectRoot === 'string'
         ? checkFilePath(typescriptProjectRoot)
-        : typeof deprecatedProjectRoot === 'string'
-            ? checkFilePath(deprecatedProjectRoot)
-            : undefined;
+        : undefined;
 
     const projectServiceUserConfig = {
         defaultProject: './tsconfig.json',
@@ -266,11 +254,11 @@ export async function moso(
     const typescriptConfigOptions: Required<OptionsTypeScriptParserOptions> = {
         ...typescriptSubOptions,
         filesTypeAware: filesTypeAware ?? defaultFilesTypesAware,
-        ignoresTypeAware: ignoresTypeAware ?? [],
+        ignoresTypeAware: ignoresTypeAware ?? [GLOB_ASTRO_TS, `${GLOB_MARKDOWN}/**`],
         parserOptions: {
             tsconfigRootDir: projectRootOptions,
             ...parserOptions,
-            projectService: projectRootOptions !== undefined && parserOptions?.projectService !== false && (
+            projectService: projectRootOptions !== undefined && parserOptions?.projectService !== false && disableTypeAwareRules !== true && (
                 useDefaultDefaultProject === false
                     ? projectServiceUserConfig
                     : {
@@ -302,10 +290,7 @@ export async function moso(
 
     if (options.ignores !== false) {
         mut_configs.push(
-            ignores({
-                ...ignoreOptions,
-                ...resolveSubOptions(options, 'ignores'),
-            }),
+            ignores(resolveSubOptions(options, 'ignores')),
         );
     }
 
@@ -476,6 +461,8 @@ export async function moso(
         );
     }
 
+    const jsxOverridesA11y = resolveSubOptions(options, 'jsx').overridesA11y;
+
     if (jsxOptions !== false) {
         mut_configs.push(
             jsx({
@@ -512,14 +499,13 @@ export async function moso(
             preact({
                 ...typescriptConfigOptions,
                 files: [GLOB_SRC],
-                filesTypeAware: defaultFilesTypesAware,
-                ignoresTypeAware: [GLOB_ASTRO_TS, `${GLOB_MARKDOWN}/**`],
                 lessOpinionated: options.lessOpinionated,
                 projectRoot: projectRootOptions,
                 overrides: getOverrides(options, 'preact'),
                 stylistic: stylisticOptions,
                 typescript: hasTypeScript,
                 ...resolveSubOptions(options, 'preact'),
+                overridesA11y: { ...jsxOverridesA11y, ...resolveSubOptions(options, 'preact').overridesA11y },
             }),
         );
     }
@@ -529,8 +515,6 @@ export async function moso(
             react({
                 ...typescriptConfigOptions,
                 files: [GLOB_SRC],
-                filesTypeAware: defaultFilesTypesAware,
-                ignoresTypeAware: [GLOB_ASTRO_TS, `${GLOB_MARKDOWN}/**`],
                 lessOpinionated: options.lessOpinionated,
                 nextjs: Boolean(nextjsOptions),
                 projectRoot: projectRootOptions,
@@ -538,6 +522,7 @@ export async function moso(
                 stylistic: stylisticOptions,
                 typescript: hasTypeScript,
                 ...resolveSubOptions(options, 'react'),
+                overridesA11y: { ...jsxOverridesA11y, ...resolveSubOptions(options, 'react').overridesA11y },
             }),
         );
     }
@@ -600,6 +585,7 @@ export async function moso(
             vue({
                 ...typescriptConfigOptions,
                 files: [GLOB_VUE],
+                lessOpinionated: options.lessOpinionated,
                 overrides: getOverrides(options, 'vue'),
                 sfcBlocks: true,
                 stylistic: stylisticOptions,
@@ -618,7 +604,7 @@ export async function moso(
                 version: resolvedTailwind.version ?? 4,
             }
             : {
-                config: resolvedTailwind.config ?? 'tailwind.config.js',
+                config: resolvedTailwind.config,
                 entryPoint: undefined,
                 version: resolvedTailwind.version ?? 3,
             };

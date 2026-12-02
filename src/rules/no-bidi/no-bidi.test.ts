@@ -115,7 +115,7 @@ runTest({
                     text: String.raw `/Bad\u202ECurly{/`,
                 },
             }],
-            output: null,
+            output: 'const re = /Bad\\u202ECurly{/',
         },
         {
             code: dedent `

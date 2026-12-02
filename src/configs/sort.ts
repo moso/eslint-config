@@ -13,13 +13,6 @@ export const sortPackageJson = (options: Readonly<OptionsOverrides> = {}): Typed
             name: 'moso/sort/package-json',
             files: ['**/package.json'],
             rules: {
-                'jsonc/sort-array-values': [
-                    'error',
-                    {
-                        order: { type: 'asc' },
-                        pathPattern: '^files$',
-                    },
-                ],
                 'jsonc/sort-keys': [
                     'error',
                     {

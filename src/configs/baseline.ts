@@ -11,8 +11,6 @@ import type {
     TypedFlatConfigItem,
 } from '../types';
 
-const defaultIgnoreFeatures = ['functions-caller-arguments'];
-
 export const baseline = async (
     options: Readonly<
         OptionsBaseline &
@@ -46,7 +44,7 @@ export const baseline = async (
             'warn',
             {
                 available: baseline,
-                ignoreFeatures: [...defaultIgnoreFeatures, ...(ignoreFeatures ?? [])],
+                ignoreFeatures,
                 ignoreNodeTypes,
                 includeJsBuiltins: { preset: typeAware ? 'type-aware' : 'auto' },
                 includeWebApis: hasDOM !== false && { preset: typeAware ? 'type-aware' : 'auto' },

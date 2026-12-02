@@ -4,7 +4,7 @@ Disallow `Array#flatMap((x) => x)` when simpler alternatives exist.
 
 ## Rule Details
 
-`flatMap` with an identity callback is just `flat()` with an extra function call per element. This rule detects identity callbacks in both expression form (`(x) => x`) and block form (`(x) => { return x }`, `function (x) { return x }`) and auto-fixes the call to `.flat()`.
+`flatMap` with an identity callback is just `flat()` with an extra function call per element. This rule detects identity callbacks in both expression form (`(x) => x`) and block form (`(x) => { return x }`, `function (x) { return x }`) and auto-fixes the call to `.flat()`. Async and generator callbacks are not identities - they return a promise or an iterator - and are left alone.
 
 ## Examples
 

@@ -10,7 +10,7 @@ import type { ESLint, Linter } from 'eslint';
 /**
  * Mirrors at type level what `interopDefault` does at runtime.
  */
-type Interop<T> = T extends { default: infer U } ? U : T;
+export type Interop<T> = T extends { default: infer U } ? U : T;
 
 type Loaded<Id> = Id extends keyof PackageTypes ? Interop<PackageTypes[Id]> : ESLint.Plugin;
 
@@ -85,7 +85,7 @@ const isInteractive = (): boolean => !Boolean(process.env.CI) && process.stdout.
 
 /**
  * Offer to install missing packages through an interactive prompt.
- * Only called from `loadPackages` after it has verified the session is interactive,
+ * Only reached from `loadPackages`, through the install queue, after the session is verified interactive
  * and the packages are genuinely missing.
  *
  * @param missingPackages - Package names to offer for installation.
@@ -105,9 +105,30 @@ const ensurePackages = async (missingPackages: ReadonlyArray<string>): Promise<v
 };
 
 /**
+ * Tail of the install queue: config factories run concurrently,
+ * so each "check → prompt → install" step waits for the previous one.
+ */
+const mut_installQueue: { tail: Promise<void> } = { tail: Promise.resolve() };
+
+/**
+ * Once the previous queue entry has settled, offer to install whichever optional peers are still missing.
+ * Checking only now means a package an earlier caller installed is not offered again.
+ *
+ * @param packageIds - Package names the caller is about to import.
+ * @param previous - The queue entry to wait for; its failure is the earlier caller's to handle.
+ */
+const ensureMissingPackages = async (packageIds: ReadonlyArray<string>, previous: Promise<void>): Promise<void> => {
+    await Promise.allSettled([previous]);
+
+    const missing = packageIds.filter((id) => optionalPeers.has(id) && !isPackageInScope(id));
+    if (missing.length > 0) await ensurePackages(missing);
+};
+
+/**
  * Dynamically import a list of packages, unwrapping default exports.
  *
- * In interactive sessions, missing packages trigger an install prompt first.
+ * In interactive sessions, missing packages trigger an install prompt first,
+ * one prompt at a time across concurrent calls.
  * The package-name literals are mapped to module types through `PackageTypes`,
  * so call sites destructure a fully typed tuple without casts:
  * `const [plugin] = await loadPackages(['pkg'])`.
@@ -119,8 +140,9 @@ export const loadPackages = async <const Ids extends ReadonlyArray<string>>(
     packageIds: Ids,
 ): Promise<LoadedPackages<Ids>> => {
     if (isInteractive()) {
-        const missing = packageIds.filter((id) => optionalPeers.has(id) && !isPackageInScope(id));
-        if (missing.length > 0) await ensurePackages(missing);
+        const turn = ensureMissingPackages(packageIds, mut_installQueue.tail);
+        mut_installQueue.tail = turn;
+        await turn;
     }
 
     return Promise.all(

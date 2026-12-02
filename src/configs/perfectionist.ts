@@ -1,3 +1,4 @@
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -20,6 +21,7 @@ export const perfectionist = async (options: Readonly<OptionsPerfectionist>): Pr
     return [
         {
             name: 'moso/perfectionist',
+            files: [GLOB_SCRIPT],
             plugins: {
                 'perfectionist': memoize(perfectionistPlugin, 'eslint-plugin-perfectionist'),
             },

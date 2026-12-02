@@ -7,7 +7,6 @@ import type { FlatGitignoreOptions } from 'eslint-config-flat-gitignore';
 import type { ConfigWithExtends } from 'eslint-flat-config-utils';
 import type { Options as VueBlocksOptions } from 'eslint-processor-vue-blocks';
 
-import type { GLOB_EXCLUDE } from './globs';
 import type { RuleOptions as Rules } from './typegen';
 
 export type Awaitable<T> = Promise<T> | T;
@@ -69,7 +68,7 @@ export type ConfigOptions = {
     /**
      * Enable security rules.
      *
-     * @see https://https://github.com/eslint-community/eslint-plugin-security
+     * @see https://github.com/eslint-community/eslint-plugin-security
      *
      * @default true
      */
@@ -92,10 +91,12 @@ export type ConfigOptions = {
 
 export type CoreOptions = {
     /**
-     * Extend the global ignores.
+     * Configure the global ignores.
      *
-     * Pass an array to extend the ignores.
-     * Pass a function to modify the default ignores.
+     * Pass `false` to disable them, or an object to configure them:
+     * extend or replace the built-in globs through `userIgnores`, and toggle `.gitignore` support through `gitignore`.
+     *
+     * @default true
      */
     ignores?: boolean | OptionsIgnores;
 
@@ -121,16 +122,6 @@ export type CoreOptions = {
      * What are we linting?
      */
     mode?: ProjectMode;
-
-    /**
-     * Root of the project directory.
-     *
-     * @deprecated Move this inside the `typescript` options instead. It only serves type-aware linting, which implies TypeScript.
-     * `typescript.projectRoot` takes precedence when both are set.
-     *
-     * @example 'import.meta.dirname'
-     */
-    projectRoot?: OptionsProjectRoot['projectRoot'];
 };
 
 export type FrameworkOptions = {
@@ -360,13 +351,6 @@ export type OptionsFunctional = {
      * @example ['^[mM]ut_']
      */
     ignoreNamePattern?: string[];
-
-    /**
-     * Functional ignore typings pattern
-     *
-     * Currently disabled
-     */
-    // ignoreTypePattern?: string[];
 };
 
 export type OptionsHasDOM = {
@@ -426,7 +410,7 @@ export type OptionsIgnores = OptionsOverrides & {
      * If user provides a `function`, it will be called with the built-in globs as the first argument,
      * and the return value will be used as the final globs. This is the only way to disable the built-in globs.
      */
-    userIgnores?: false | string | ReadonlyArray<string> | ((builtInGlobs: typeof GLOB_EXCLUDE) => string[]);
+    userIgnores?: false | string | ReadonlyArray<string> | ((builtInGlobs: string[]) => string[]);
 };
 
 export type OptionsIsInEditor = {
@@ -481,7 +465,7 @@ export type OptionsMode = {
      *
      * @default 'none'
      */
-    mode: 'application' | 'library' | 'none';
+    mode: ProjectMode;
 };
 
 export type OptionsNextJS = OptionsOverrides & {
@@ -489,7 +473,7 @@ export type OptionsNextJS = OptionsOverrides & {
      * Grants the Next.js config access to mode to disable certain
      * rules depending on project mode.
      */
-    mode?: OptionsMode['mode'];
+    mode?: ProjectMode;
 
     /**
      * Allows for specifying the root directory if Next.js isn't installed
@@ -502,12 +486,7 @@ export type OptionsNextJS = OptionsOverrides & {
     rootDir?: string;
 };
 
-export type OptionsNode = OptionsOverrides & {
-    /**
-     * Override the `files` option to provide custom globs,
-     */
-    files?: OptionsFiles['files'];
-
+export type OptionsNode = OptionsFiles & OptionsOverrides & {
     /**
      * Check if React is detected.
      *
@@ -552,38 +531,13 @@ export type OptionsPerfectionist = OptionsOverrides & {
     perfectionist?: boolean;
 };
 
-export type OptionsPreact = OptionsOverrides & {
-    /**
-     * Enable accessibility support via JSX accessibility plugin.
-     * Helps checking for a11y issues in `.jsx` and `.tsx`-files when enabled.
-     *
-     * @see https://github.com/jsx-eslint/eslint-plugin-jsx-a11y
-     *
-     * @default false
-     */
-    a11y?: boolean;
-
-    /**
-     * Overrides for accessibility rules.
-     */
-    overridesA11y?: TypedFlatConfigItem['rules'];
-};
+export type OptionsPreact = OptionsJSX;
 
 export type OptionsProjectRoot = {
-    projectRoot?: Readonly<string>;
+    projectRoot?: string;
 };
 
-export type OptionsReact = OptionsOverrides & {
-    /**
-     * Enable accessibility support via JSX accessibility plugin.
-     * Helps checking for a11y issues in `.jsx` and `.tsx`-files when enabled.
-     *
-     * @see https://github.com/jsx-eslint/eslint-plugin-jsx-a11y
-     *
-     * @default false
-     */
-    a11y?: boolean;
-
+export type OptionsReact = OptionsJSX & {
     /**
      * Additional hooks to be added to `react-hooks`.
      *
@@ -597,11 +551,6 @@ export type OptionsReact = OptionsOverrides & {
      * @default auto-detect based on the dependencies
      */
     nextjs?: boolean;
-
-    /**
-     * Overrides for accessibility rules.
-     */
-    overridesA11y?: TypedFlatConfigItem['rules'];
 
     /**
      * Configuration for React Refresh.
@@ -712,6 +661,8 @@ export type OptionsTypeScriptWithTypes = {
 
     /**
      * Unsafe severity options.
+     *
+     * @default 'warn'
      */
     unsafe?: 'error' | 'off' | 'warn';
 
@@ -760,11 +711,7 @@ export type RequiredOptionsTailwind = Required<OptionsOverrides> & {
     version: 3 | 4;
 };
 
-export type ResolvedOptions<T> = T extends boolean
-    ? never
-    : T extends number | string
-        ? never
-        : NonNullable<T>;
+export type ResolvedOptions<T> = Extract<T, object>;
 
 export type StyleOptions = {
     /**
@@ -798,18 +745,14 @@ export type StyleOptions = {
     stylistic?: boolean | (OptionsOverrides & StylisticConfig);
 };
 
-export type StylisticConfig = Omit<Pick<
-    StylisticCustomizeOptions,
-    | 'braceStyle'
-    | 'experimental'
-    | 'indent'
-    | 'jsx'
-    | 'quotes'
-    | 'semi'
->, 'indent'> & {
+export type StylisticConfig = Pick<StylisticCustomizeOptions, 'braceStyle' | 'jsx' | 'quotes' | 'semi'> & {
+    /**
+     * Enable experimental `@stylistic` rules.
+     *
+     * @default false
+     */
+    experimental?: boolean;
     indent?: 'tab' | number;
-    quotes?: 'backtick' | 'double' | 'single';
-    semi?: boolean;
 };
 
 export type TypedFlatConfigItem = Omit<(ConfigWithExtends | Linter.Config), 'ignores' | 'plugins' | 'rules'> & {

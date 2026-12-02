@@ -62,7 +62,7 @@ const ruleAvoidBarrelFiles: createRuleType = createRule({
                         )
                             return { declarationCount: declarationCount + 1, exportCount };
 
-                        return ({ declarationCount, exportCount: exportCount + (statement.declaration.type === AST_NODE_TYPES.ObjectExpression ? statement.declaration.properties.length : 1) });
+                        return ({ declarationCount, exportCount: exportCount + (statement.declaration.type === AST_NODE_TYPES.ObjectExpression ? statement.declaration.properties.filter((property) => property.type === AST_NODE_TYPES.Property && property.shorthand).length : 1) });
                     }
 
                     return { declarationCount, exportCount };

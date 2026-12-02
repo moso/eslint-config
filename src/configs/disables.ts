@@ -90,9 +90,14 @@ export const disables = async (functionalEnabled = false): Promise<TypedFlatConf
             name: 'moso/disables/dts',
             files: ['**/*.d.?([cm])ts'],
             rules: {
+                'no-duplicate-imports': 'off',
                 'no-restricted-syntax': 'off',
 
                 '@eslint-community/eslint-comments/no-unlimited-disable': 'off',
+
+                '@stylistic/quote-props': 'off',
+
+                '@typescript-eslint/consistent-type-definitions': 'off',
 
                 'import-lite/no-duplicates': 'off',
 
@@ -184,11 +189,13 @@ export const disables = async (functionalEnabled = false): Promise<TypedFlatConf
                 '@typescript-eslint/no-unsafe-argument': 'off',
                 '@typescript-eslint/no-unsafe-assignment': 'off',
                 '@typescript-eslint/no-unsafe-call': 'off',
+                '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
                 '@typescript-eslint/no-unsafe-member-access': 'off',
                 '@typescript-eslint/no-unsafe-return': 'off',
                 '@typescript-eslint/no-unused-expressions': 'off',
                 '@typescript-eslint/no-unused-vars': 'off',
                 '@typescript-eslint/strict-boolean-expressions': 'off',
+                '@typescript-eslint/triple-slash-reference': 'off',
             },
         },
         {
@@ -198,7 +205,6 @@ export const disables = async (functionalEnabled = false): Promise<TypedFlatConf
                 ...(functionalPlugin !== undefined && (assert.ok(!Array.isArray(functionalPlugin.configs.off)),
                 functionalPlugin.configs.off.rules)),
 
-                'jsdoc/check-examples': 'off',
                 'jsdoc/check-indentation': 'off',
                 'jsdoc/check-line-alignment': 'off',
                 'jsdoc/check-param-names': 'off',

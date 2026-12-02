@@ -1,3 +1,4 @@
+import { GLOB_SCRIPT } from '../globs';
 import mosoPlugin from '../rules';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
@@ -17,7 +18,7 @@ export const imports = async (
         OptionsHasTypeScript &
         OptionsOverrides &
         OptionsTypeScriptParserOptions &
-        Required<RequiredOptionsStylistic>
+        RequiredOptionsStylistic
     >,
 ): Promise<TypedFlatConfigItem[]> => {
     const {
@@ -34,6 +35,7 @@ export const imports = async (
     return [
         {
             name: 'moso/imports',
+            files: [GLOB_SCRIPT],
             plugins: {
                 '@moso': memoize(mosoPlugin, '@moso/eslint-plugin'),
                 'import-lite': memoize(importLite, 'eslint-plugin-import-lite'),

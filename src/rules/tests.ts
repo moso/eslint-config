@@ -30,7 +30,7 @@ const ruleTest = new RuleTester({
         parser: tsEslintParser,
         parserOptions: {
             ecmaFeatures: { jsx: true },
-            warnOnUnsupportedTypeScriptVersion: false,
+            onUnsupportedTypeScriptVersion: 'warn',
         },
         sourceType: 'module',
     },

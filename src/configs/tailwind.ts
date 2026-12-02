@@ -5,7 +5,7 @@ import type { RequiredOptionsStylistic, RequiredOptionsTailwind, TypedFlatConfig
 
 export const tailwind = async (
     options: Readonly<
-        Required<RequiredOptionsStylistic & RequiredOptionsTailwind>
+        RequiredOptionsStylistic & RequiredOptionsTailwind
     >,
 ): Promise<TypedFlatConfigItem[]> => {
     const {
@@ -26,7 +26,7 @@ export const tailwind = async (
             settings: {
                 'better-tailwindcss': version === 4
                     ? { entryPoint }
-                    : { config },
+                    : { tailwindConfig: config },
             },
             plugins: {
                 'tailwind-better': memoize(tailwindPlugin, 'eslint-plugin-better-tailwindcss'),

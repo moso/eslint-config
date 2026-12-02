@@ -36,6 +36,9 @@ export const jsonc = async (
                 parser: memoize(jsoncParser, 'jsonc-eslint-parser'),
             },
             rules: {
+                '@stylistic/lines-around-comment': 'off', // `allowObjectStart` does not recognise JSON nodes
+                '@stylistic/list-style': 'off',
+
                 'jsonc/no-bigint-literals': 'error',
                 'jsonc/no-binary-expression': 'error',
                 'jsonc/no-binary-numeric-literals': 'error',

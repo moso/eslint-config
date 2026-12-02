@@ -15,6 +15,9 @@ runTest({
         '[].flatMap((x) => { foo() })',
         '[].flatMap((x) => { return y })',
         'flatMap((x) => x)',
+        '[].flatMap(async (x) => x)',
+        '[].flatMap(async function (x) { return x })',
+        '[].flatMap(function* (x) { return x })',
     ],
     invalid: [
         {

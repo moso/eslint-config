@@ -1,12 +1,12 @@
 import process from 'node:process';
 
-import type { SharedConfig } from '@typescript-eslint/utils/ts-eslint';
 import type { ESLint, Linter } from 'eslint';
 
-import type { RuleOptions } from './typegen';
+import type { Interop } from './tools';
 import type {
     Awaitable,
     OptionsConfig,
+    OptionsOverrides,
     ResolvedOptions,
     TypedFlatConfigItem,
 } from './types';
@@ -55,32 +55,7 @@ export const checkFilePath = (path: string): string => {
 export const flattenRules = (configs: ReadonlyArray<Linter.Config>): NonNullable<Linter.Config['rules']> =>
     configs.reduce<NonNullable<Linter.Config['rules']>>((acc, config) => Object.assign(acc, config.rules), {});
 
-/**
- * Auto-numbering for unnamed `globalIgnores` items.
- */
-const nextGlobalIgnoresName = ((): (() => string) => {
-    const mut_counter = { count: 0 };
-    return () => `globalIgnores ${String(mut_counter.count++)}`;
-})();
-
-/**
- * Build a global-ignores config item (an item with only `ignores`,
- * which ESLint applies to the entire run).
- *
- * @param ignorePatterns - Glob patterns to ignore; must contain at least one entry.
- * @param name - Config item name; auto-numbered when omitted.
- * @returns A flat config item carrying only the ignore patterns.
- * @throws TypeError when `ignorePatterns` is not a non-empty array.
- */
-export const globalIgnores = (ignorePatterns: ReadonlyArray<string>, name?: string): TypedFlatConfigItem => {
-    if (!Array.isArray(ignorePatterns)) throw new TypeError('`ignorePatterns` must be an array');
-    if (ignorePatterns.length === 0) throw new TypeError('`ignorePatterns` must contain at least one pattern');
-
-    return {
-        name: name ?? nextGlobalIgnoresName(),
-        ignores: ignorePatterns as ReadonlyArray<string>,
-    };
-};
+export { globalIgnores } from 'eslint/config';
 
 /**
  * Await a value and unwrap its `default` export when present.
@@ -91,9 +66,9 @@ export const globalIgnores = (ignorePatterns: ReadonlyArray<string>, name?: stri
  * @param value - A module (or promise of one) whose default export should be unwrapped.
  * @returns The default export when one exists, otherwise the resolved value itself.
  */
-export const interopDefault = async <T>(value: Awaitable<T>): Promise<T extends { default: infer U } ? U : T> => {
+export const interopDefault = async <T>(value: Awaitable<T>): Promise<Interop<T>> => {
     const resolved = await value;
-    return ((resolved as Record<string, unknown>).default ?? resolved) as T extends { default: infer U } ? U : T;
+    return ((resolved as { default?: unknown }).default ?? resolved) as Interop<T>;
 };
 
 /**
@@ -148,15 +123,10 @@ export const resolveSubOptions = <K extends keyof OptionsConfig>(
 export const getOverrides = (
     options: Readonly<OptionsConfig>,
     key: keyof OptionsConfig,
-): (Partial<Record<string, SharedConfig.RuleEntry>> & RuleOptions) => {
+): NonNullable<OptionsOverrides['overrides']> => {
     const sub = resolveSubOptions(options, key);
     return ('overrides' in sub ? sub.overrides : {}) ?? {};
 };
-
-declare global {
-    // eslint-disable-next-line vars-on-top
-    var __ESLINT_PLUGIN_MEMO__: Map<string, ESLint.Plugin> | undefined;
-}
 
 /**
  * Return one shared instance per plugin key, registering `plugin` on first use.
@@ -174,10 +144,10 @@ declare global {
  * @returns The first instance ever registered under `key`.
  */
 export const memoize = <T extends ESLint.Plugin>(plugin: T, key: string): T => {
-    // eslint-disable-next-line unicorn/no-global-object-property-assignment
-    globalThis.__ESLINT_PLUGIN_MEMO__ ??= new Map<string, ESLint.Plugin>();
+    const mut_realm = globalThis as { __ESLINT_PLUGIN_MEMO__?: Map<string, ESLint.Plugin> } & typeof globalThis;
+    mut_realm.__ESLINT_PLUGIN_MEMO__ ??= new Map<string, ESLint.Plugin>();
 
-    const mut_memo = globalThis.__ESLINT_PLUGIN_MEMO__;
+    const mut_memo = mut_realm.__ESLINT_PLUGIN_MEMO__;
     const existing = mut_memo.get(key);
     if (existing !== undefined) return existing as T;
 

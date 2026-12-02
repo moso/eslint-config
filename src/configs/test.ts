@@ -36,11 +36,6 @@ export const test = async (
     return [
         {
             name: 'moso/test/setup',
-            languageOptions: {
-                globals: {
-                    ...vitestPlugin.environments.env.globals,
-                },
-            },
             settings: {
                 vitest: { typecheck: true },
             },
@@ -52,6 +47,11 @@ export const test = async (
         {
             name: 'moso/test/rules',
             files,
+            languageOptions: {
+                globals: {
+                    ...vitestPlugin.environments.env.globals,
+                },
+            },
             rules: {
                 ...(assert.ok(!Array.isArray(functionalPlugin?.configs.off)),
                 functionalPlugin?.configs.off.rules),
@@ -62,6 +62,7 @@ export const test = async (
                 vitestPlugin.configs.recommended.rules),
 
                 'vitest/consistent-test-it': ['error', { fn: 'it', withinDescribe: 'it' }],
+                'vitest/no-focused-tests': 'off',
                 'vitest/prefer-hooks-in-order': 'error',
                 'vitest/prefer-lowercase-title': 'error',
                 'vitest/valid-expect': 'off',

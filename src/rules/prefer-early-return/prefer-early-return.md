@@ -4,7 +4,7 @@ Prefer early returns over full-body conditional wrapping in function declaration
 
 ## Rule Details
 
-A function whose entire body is wrapped in one `if` hides its guard condition and indents everything a level deeper than needed. This rule reports function bodies consisting of a single `if` statement (without `else`) whose consequent exceeds the configured statement count, and rewrites them as a guard clause. The fixer negates the condition - unwrapping an existing `!` instead of double-negating - replaces the consequent with `return;`, and moves the body after the guard.
+A function whose entire body is wrapped in one `if` hides its guard condition and indents everything a level deeper than needed. This rule reports function bodies consisting of a single `if` statement (without `else`) whose consequent exceeds the configured statement count, and rewrites them as a guard clause. The fixer negates the condition - unwrapping an existing `!` instead of double-negating - replaces the consequent with `return;`, and moves the body after the guard. When the block declares a name that the function already has (a parameter, for example) or that the condition reads, moving it would redeclare the name or read it before its declaration, so the rule reports without a fix.
 
 ## Examples
 

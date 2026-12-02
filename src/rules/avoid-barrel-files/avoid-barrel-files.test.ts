@@ -13,6 +13,10 @@ const valids = [
     'export default function foo() {}',
     'export default createThing();',
     'export default foo;',
+    `export default { content: ['./src/**/*.{js,ts}'], darkMode: 'class', theme: {}, plugins: [], corePlugins: {} };`,
+    `export default { name: 'App', components: { Foo }, props: {}, data() { return {}; }, computed: {}, methods: {} };`,
+    `export default { title: 'Button', component: Button, args: {}, argTypes: {}, parameters: {} };`,
+    'export default { a, b, c: 1, d: 2, e: 3 };',
 ];
 
 runTest({
@@ -46,6 +50,10 @@ runTest({
         },
         {
             code: 'export default { a, b, c, d };',
+            errors: [{ messageId: 'avoidBarrelFiles' }],
+        },
+        {
+            code: 'export default { a, b, c, d: 1, e() {} };',
             errors: [{ messageId: 'avoidBarrelFiles' }],
         },
     ],

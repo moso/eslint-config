@@ -47,6 +47,7 @@ const {
     node,
     react,
     security,
+    typescript,
     vue,
 } = await import('../src/configs');
 const { moso } = await import('../src/factory');
@@ -62,8 +63,9 @@ describe('framework detection through local-pkg', () => {
     });
 
     afterAll(() => {
-        globalThis.__ESLINT_PLUGIN_MEMO__?.delete('eslint-plugin-n');
-        globalThis.__ESLINT_PLUGIN_MEMO__?.delete('eslint-plugin-security');
+        const { __ESLINT_PLUGIN_MEMO__: memo } = globalThis as { __ESLINT_PLUGIN_MEMO__?: Map<string, unknown> } & typeof globalThis;
+        memo?.delete('eslint-plugin-n');
+        memo?.delete('eslint-plugin-security');
     });
 
     it('react allows the Remix export names when a Remix package is installed', async () => {
@@ -125,6 +127,22 @@ describe('framework detection through local-pkg', () => {
         expect(rules['node/no-path-concat']).toBe('error');
         expect(rules['unprefixed/rule']).toBe('warn');
         expect(rules).not.toHaveProperty('n/no-path-concat');
+    });
+
+    it('typescript defaults `unsafe` to warn when called directly', async () => {
+        const configs = await typescript({
+            componentExts: [],
+            files: ['**/*.ts'],
+            filesTypeAware: [],
+            functionalEnforcement: 'none',
+            ignoreNamePattern: [],
+            ignoresTypeAware: [],
+            mode: 'none',
+            parserOptions: {},
+        });
+        const rules = configs.find((config) => config.name === 'moso/typescript/rules')?.rules ?? {};
+
+        expect(rules['@typescript-eslint/no-explicit-any']).toBe('warn');
     });
 
     it('node tolerates a plugin preset without rules', async () => {

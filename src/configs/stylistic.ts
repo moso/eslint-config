@@ -51,7 +51,7 @@ export const stylistic = async (
         quotes,
         semi,
         severity: 'error',
-    }) as TypedFlatConfigItem;
+    });
 
     return [
         {
@@ -68,28 +68,6 @@ export const stylistic = async (
                 // as well as rules not defined in above `rules` but considered more or less default,
                 // or I simply wanted/needed the rule set - even with documented defaults
                 ...(!lessOpinionated && {
-                    ...(!experimental && {
-                        '@stylistic/array-element-newline': [
-                            'error',
-                            {
-                                consistent: true,
-                                minItems: 4,
-                                multiline: true,
-                            },
-                        ],
-                        '@stylistic/function-call-argument-newline': ['error', 'consistent'],
-                        '@stylistic/function-paren-newline': ['error', 'consistent'],
-                        '@stylistic/object-curly-newline': [
-                            'error',
-                            {
-                                consistent: true,
-                                minProperties: 4,
-                                multiline: true,
-                            },
-                        ],
-                        '@stylistic/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
-                    }),
-
                     '@stylistic/arrow-parens': ['error', 'always'],
                     '@stylistic/block-spacing': ['error', 'always'],
                     '@stylistic/brace-style': [
@@ -121,26 +99,24 @@ export const stylistic = async (
                     '@stylistic/dot-location': ['error', 'property'],
                     '@stylistic/eol-last': ['error', 'always'],
                     '@stylistic/generator-star-spacing': ['error', 'after'],
-                    '@stylistic/indent': typescript
-                        ? 'off'
-                        : [
-                            'error',
-                            indent,
-                            {
-                                ignoreComments: false,
-                                flatTernaryExpressions: false,
-                                outerIIFEBody: 1,
-                                ArrayExpression: 1,
-                                CallExpression: { arguments: 1 },
-                                FunctionDeclaration: { parameters: 1, body: 1 },
-                                FunctionExpression: { parameters: 1, body: 1 },
-                                ImportDeclaration: 1,
-                                MemberExpression: 'off',
-                                ObjectExpression: 1,
-                                SwitchCase: 1,
-                                VariableDeclarator: 1,
-                            },
-                        ],
+                    '@stylistic/indent': [
+                        'error',
+                        indent,
+                        {
+                            ignoreComments: false,
+                            flatTernaryExpressions: false,
+                            outerIIFEBody: 1,
+                            ArrayExpression: 1,
+                            CallExpression: { arguments: 1 },
+                            FunctionDeclaration: { parameters: 1, body: 1 },
+                            FunctionExpression: { parameters: 1, body: 1 },
+                            ImportDeclaration: 1,
+                            MemberExpression: 'off',
+                            ObjectExpression: 1,
+                            SwitchCase: 1,
+                            VariableDeclarator: 1,
+                        },
+                    ],
                     '@stylistic/indent-binary-ops': ['error', indent],
                     '@stylistic/lines-around-comment': [
                         'warn',
@@ -223,7 +199,13 @@ export const stylistic = async (
                             ],
                         },
                     ],
-                    '@stylistic/no-multi-spaces': ['error', { ignoreEOLComments: true }],
+                    '@stylistic/no-multi-spaces': [
+                        'error',
+                        {
+                            exceptions: { ImportAttribute: true, Property: true },
+                            ignoreEOLComments: true,
+                        },
+                    ],
                     '@stylistic/no-tabs': 'error',
                     '@stylistic/no-trailing-spaces': ['error', { ignoreComments: true, skipBlankLines: true }],
                     '@stylistic/one-var-declaration-per-line': ['error', 'always'],
@@ -305,6 +287,8 @@ export const stylistic = async (
                         '@stylistic/type-annotation-spacing': 'error',
                     }),
                 }),
+
+                ...(typescript && { '@stylistic/indent': 'off' }),
 
                 ...overrides,
             },

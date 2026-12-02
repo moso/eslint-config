@@ -112,7 +112,6 @@ export const jsdoc = async (
                     'jsdoc/require-throws': 'warn',
                     'jsdoc/require-throws-description': 'warn',
                     'jsdoc/require-yields-description': 'error',
-                    'jsdoc/sort-tags': 'off',
                 }),
 
                 ...overrides,

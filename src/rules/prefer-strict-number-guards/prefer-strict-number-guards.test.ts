@@ -20,6 +20,10 @@ runTest({
         'const x = a / 2;',
         'const span = max - min; const x = total / span;',
         'const w = (frameWidth * imageHeight) / imageWidth;',
+        'const minutes = elapsedMs / (1000 * 60);',
+        'const mb = bytes / (1024 * 1024);',
+        'const day = ms % ((1000 * 60) * (60 * -24));',
+        'const ticks = ms / (1000 / 60);',
 
         // guard-array-index
         { code: 'const v = values[index] ?? 0;', options: [{ guards: allGuards }] },
@@ -35,6 +39,7 @@ runTest({
         'const w = width === 0 ? 1 : width;',
         'const label = name || \'unknown\';',
         'const w = width || fallback;',
+        'const n = Number(input) || 0;',
 
         // check-parse-result
         'const n = Number.isFinite(raw) ? raw * 2 : 0;',
@@ -69,6 +74,22 @@ runTest({
         },
         {
             code: 'const x = total % (oldMax + oldMin);',
+            errors: [{ messageId: 'guardDerivedValue' }],
+        },
+        {
+            code: 'const x = total / (1000 * scale);',
+            errors: [{ messageId: 'guardDerivedValue' }],
+        },
+        {
+            code: 'const x = total / (-scale * 2);',
+            errors: [{ messageId: 'guardDerivedValue' }],
+        },
+        {
+            code: 'const x = total / (2 * (1 > 2));',
+            errors: [{ messageId: 'guardDerivedValue' }],
+        },
+        {
+            code: 'const x = total / (\'2\' * 3);',
             errors: [{ messageId: 'guardDerivedValue' }],
         },
         {

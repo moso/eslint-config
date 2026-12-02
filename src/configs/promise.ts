@@ -1,3 +1,4 @@
+import { GLOB_SCRIPT } from '../globs';
 import { loadPackages } from '../tools';
 import { memoize } from '../utils';
 
@@ -26,6 +27,7 @@ export const promise = async (
     return [
         {
             name: 'moso/promise',
+            files: [GLOB_SCRIPT],
             plugins: {
                 'promise': memoize(promisePlugin, 'eslint-plugin-promise'),
             },
@@ -43,7 +45,6 @@ export const promise = async (
                     'promise/always-return': typescript
                         ? 'off'
                         : ['error', { ignoreLastCallback: true }],
-                    'promise/avoid-new': 'off',
                     'promise/catch-or-return': [
                         'error',
                         {
@@ -51,7 +52,6 @@ export const promise = async (
                             terminationMethod: ['catch', 'asCallback', 'finally'],
                         },
                     ],
-                    'promise/no-native': 'off',
                     // 'promise/prefer-catch': 'error', // Disabled as `unicorn/prefer-then-catch` forces `.then().catch()` better
                 }),
 
