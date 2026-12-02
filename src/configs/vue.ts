@@ -7,6 +7,7 @@ import { flattenRules, memoize, vueInlineElements } from '../utils';
 import type {
     OptionsFiles,
     OptionsHasTypeScript,
+    OptionsLessOpinionated,
     OptionsOverrides,
     OptionsTypeScriptParserOptions,
     OptionsTypeScriptWithTypes,
@@ -19,6 +20,7 @@ const NuxtPackages = ['nuxt'];
 
 export const vue = async (
     options: Readonly<
+        OptionsLessOpinionated &
         OptionsOverrides &
         OptionsTypeScriptWithTypes &
         OptionsVue &
@@ -33,6 +35,7 @@ export const vue = async (
     const {
         a11y,
         files,
+        lessOpinionated,
         overrides,
         overridesA11y,
         parserOptions,
@@ -184,7 +187,7 @@ export const vue = async (
                 'vue/require-default-prop': 'off',
 
                 ...(stylisticEnabled && {
-                    // 'vue/array-bracket-spacing': ['error', 'never'], // Disabled until eslint-plugin-vue supports @stylistic v6
+                    // 'vue/array-bracket-spacing': ['error', 'never'], // Disabled until eslint-plugin-vue creates a wrapper for `@stylistic/list-style`
                     'vue/arrow-spacing': ['error', { after: true, before: true }],
                     'vue/block-spacing': ['error', 'always'],
                     'vue/block-tag-newline': [
@@ -227,9 +230,9 @@ export const vue = async (
                             ignoreWhenEmpty: true,
                         },
                     ],
-                    // 'vue/object-curly-newline': 'off',
-                    // 'vue/object-curly-spacing': ['error', 'always'], // Disabled until eslint-plugin-vue supports @stylistic v6
-                    // 'vue/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }], // Disabled until eslint-plugin-vue supports @stylistic v6
+                    // 'vue/object-curly-newline': 'off', // Disabled until eslint-plugin-vue creates a wrapper for `@stylistic/list-style`
+                    // 'vue/object-curly-spacing': ['error', 'always'], // Disabled until eslint-plugin-vue creates a wrapper for `@stylistic/list-style`
+                    // 'vue/object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }], // Disabled until eslint-plugin-vue creates a wrapper for `@stylistic/list-style`
                     'vue/operator-linebreak': ['error', 'before'],
                     'vue/padding-line-between-blocks': ['error', 'always'],
                     'vue/quote-props': ['error', 'consistent-as-needed'],
@@ -256,6 +259,10 @@ export const vue = async (
                     'vue/space-infix-ops': 'error',
                     'vue/space-unary-ops': ['error', { nonwords: false, words: true }],
                     'vue/template-curly-spacing': 'error',
+                }),
+
+                ...(!lessOpinionated && {
+                    'vue/no-deprecated-html-elements': 'error',
                 }),
 
                 ...(vueA11yPlugin && {
