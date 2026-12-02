@@ -618,6 +618,17 @@ it('drops the Vue spacing wrappers with `stylistic: false`', async ({ expect }) 
     expect(config.rules?.['vue/space-infix-ops']).toBeUndefined();
 });
 
+it.for([
+    ['by default', false, 2],
+    ['not with `lessOpinionated`', true, undefined],
+] as const)('enables vue/no-deprecated-html-elements %s', async ([, lessOpinionated, severity], { expect }) => {
+    const eslint = new ESLint({ overrideConfig: await moso({ lessOpinionated, typescript: false, vue: true }), overrideConfigFile: true });
+
+    const config = await (eslint.calculateConfigForFile('src/App.vue') as Promise<ESLint.CalculatedConfig>);
+
+    expect(config.rules?.['vue/no-deprecated-html-elements']?.[0]).toBe(severity);
+});
+
 it('respects a `functional/no-let` override outside type-aware files', async ({ expect }) => {
     const eslint = new ESLint({
         overrideConfig: await moso({ functional: { overrides: { 'functional/no-let': 'off' } }, typescript: false }),
