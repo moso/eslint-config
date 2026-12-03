@@ -27,6 +27,7 @@ export const functional = async (
         filesTypeAware,
         functionalEnforcement,
         ignoreNamePattern,
+        ignoresTypeAware,
         mode,
         overrides,
         parserOptions,
@@ -233,7 +234,9 @@ export const functional = async (
         {
             name: 'moso/functional/disable-type-aware',
             files: [GLOB_SCRIPT],
-            ...(isTypeAware && { ignores: filesTypeAware }),
+            ...(isTypeAware && {
+                ignores: [...filesTypeAware, ...ignoresTypeAware.map((glob) => `!${glob}`)],
+            }),
             rules: {
                 ...(assert.ok(!Array.isArray(functionalPlugin.configs.disableTypeChecked)),
                 functionalPlugin.configs.disableTypeChecked.rules),
