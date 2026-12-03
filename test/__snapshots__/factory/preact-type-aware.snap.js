@@ -1102,6 +1102,8 @@
       "**/?(.)*.d.?([cm])ts",
       "**/*.?([cm])ts",
       "**/*.?([cm])tsx",
+      "!**/*.astro/*.ts",
+      "!**/*.md/**",
     ],
     "name": "moso/functional/disable-type-aware",
     "rules": [
