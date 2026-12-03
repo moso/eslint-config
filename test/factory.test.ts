@@ -508,7 +508,18 @@ it.for<[string, { disableTypeAwareRules?: boolean; ignoresTypeAware?: string[] }
     const config = await (eslint.calculateConfigForFile(filePath) as Promise<ESLint.CalculatedConfig>);
 
     expect(config.rules?.['@typescript-eslint/no-floating-promises']?.[0] ?? 0).toBe(0);
+    expect(config.rules?.['functional/immutable-data']?.[0] ?? 0).toBe(0);
     expect((config.languageOptions.parserOptions as Linter.ParserOptions).projectService).toBe(false);
+});
+
+it('lints Astro inline scripts without type information', async ({ expect }) => {
+    const eslint = new ESLint({
+        overrideConfig: await moso({ astro: true, typescript: { projectRoot: import.meta.dirname } }),
+        overrideConfigFile: true,
+    });
+    const code = '<script is:inline>\n    document.querySelectorAll(\'meta\').forEach((meta) => {\n        meta.content = \'\';\n    });\n</script>\n';
+
+    await expect(eslint.lintText(code, { filePath: 'src/components/BaseHead.astro' })).resolves.toBeDefined();
 });
 
 it('keeps `interface` allowed in declaration files', async ({ expect }) => {
